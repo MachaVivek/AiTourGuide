@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String  @id @default(uuid())
+  email     String  @unique
+  password  String
+  ChatMapping ChatMapping[]
+}
+
+model File {
+  id        String  @id @default(uuid())
+  filename  String
+  fileUrl   String
+  fileSize  Int
+  fileType  String
+}
+
+model ChatMapping {
+  id      String @id @default(uuid())
+  userId  String
+  chatId  String
+  user    User   @relation(fields: [userId], references: [id])
+  chat    Chat   @relation(fields: [chatId], references: [id])
+}
+
+model Chat {
+  id        String @id @default(uuid())
+  question  String
+  answer    String
+  ChatMapping ChatMapping[]
+}
