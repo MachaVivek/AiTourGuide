@@ -8,7 +8,7 @@ def query_chain(chain, user_input: str):
             "response": result["result"],
             "sources": [doc.metadata.get("source", '') for doc in result["source_documents"]]
         }
-        logger.debug(f"chain response: {response}")
+        logger.debug(f"Got response from chain")
         return response
     except Exception as e:
         logger.exception("Error on query chain")

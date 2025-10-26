@@ -40,5 +40,15 @@ loguru
 
 # prisma for storing the chat history
 prisma
+httpx
+email-validator
+bcrypt
+passlib
+
+# supabase to hanlde file uploads used for vectorstore
+supabase
+
+# base web loader
+beautifulsoup4
 
 #  uv pip install -r requirements.txt

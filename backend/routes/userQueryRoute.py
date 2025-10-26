@@ -14,7 +14,7 @@ from typing import List, Optional
 from logger import logger
 import os
 
-router = APIRouter()
+router = APIRouter(tags=["User Query"])
 
 
 # -------------------- Hugging Face Embedding Helper --------------------

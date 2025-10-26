@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client-py"
+  output   = "../prisma_client"
 }
 
 datasource db {
@@ -15,20 +16,13 @@ model User {
   ChatMapping ChatMapping[]
 }
 
-model File {
-  id        String  @id @default(uuid())
-  filename  String
-  fileUrl   String
-  fileSize  Int
-  fileType  String
-}
-
 model ChatMapping {
   id      String @id @default(uuid())
   userId  String
   chatId  String
   user    User   @relation(fields: [userId], references: [id])
   chat    Chat   @relation(fields: [chatId], references: [id])
+  timestamp DateTime @default(now())
 }
 
 model Chat {
