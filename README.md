@@ -13,8 +13,6 @@ Indexes in Pinecone Analogy
 * **Embedding vector** → barcode on each book that tells the system what it’s about
 * **Searching** → “find me books similar to this query”
 
-
-
 To run a fastapi application use the below command
 
 - uvicorn main:app --reload

@@ -1,107 +1,96 @@
 from pydantic import BaseModel
-from fastapi import APIRouter, Depends, Query
+from datetime import datetime
+from fastapi import APIRouter, Depends, HTTPException
 from prisma_client import Prisma
 from dependencies import get_db_instance
+from typing import List
 
-from zoneinfo import ZoneInfo
-from typing import List, Dict
 
-router = APIRouter(prefix="/chats", tags=["Chats"])
+class CollectionCreate(BaseModel):
+    title: str
+    userId: str
 
-class ChatMessageResponse(BaseModel):
+class ChatCreate(BaseModel):
+    collectionId: str
+    question: str
+    answer: str
+
+class ChatResponse(BaseModel):
     id: str
     question: str
     answer: str
+    timestamp: datetime
 
-class ChatMessageCreate(BaseModel):
-    userId: str
-    question: str
-    answer: str
-
-class ChatDetail(BaseModel):
-    timestamp: str
-    question: str
-    answer: str
-
-class ChatSummary(BaseModel):
-    date: str
-    chat_count: int
+class CollectionResponse(BaseModel):
+    id: str
+    title: str
+    createdAt: datetime
 
 
+class CollectionChatCount(BaseModel):
+    collectionId: str
+    title: str
+    chatsCount: int
 
 
-@router.post("/create", response_model=ChatMessageResponse)
-async def create_chat_message(chat_message: ChatMessageCreate, db: Prisma = Depends(get_db_instance)):
-    # Create the chat
+router = APIRouter(prefix="/chats", tags=["Chats"])
+
+
+@router.post("/createCollection", response_model=CollectionResponse)
+async def create_collection(collection_data: CollectionCreate, db: Prisma = Depends(get_db_instance)):
+    user = await db.user.find_unique(where={"id": collection_data.userId})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    new_collection = await db.collection.create(
+        data={
+            "title": collection_data.title,
+            "userId": collection_data.userId
+        }
+    )
+    return new_collection
+
+
+
+@router.post("/createChat", response_model=ChatResponse)
+async def create_chat(chat_data: ChatCreate, db: Prisma = Depends(get_db_instance)):
+    collection = await db.collection.find_unique(where={"id": chat_data.collectionId})
+    if not collection:
+        raise HTTPException(status_code=404, detail="Collection not found")
+
     new_chat = await db.chat.create(
         data={
-            "question": chat_message.question,
-            "answer": chat_message.answer
+            "question": chat_data.question,
+            "answer": chat_data.answer,
+            "collectionId": chat_data.collectionId
         }
     )
-
-    # Create the mapping
-    await db.chatmapping.create(
-        data={
-            "chatId": new_chat.id,
-            "userId": chat_message.userId
-        }
-    )
-
     return new_chat
 
 
-@router.get("/chats-history/{user_id}")
-async def get_chats_history(
-    user_id: str,
-    date: str | None = Query(None),       # optional filter by YYYY-MM-DD
-    timezone: str = Query("UTC"),         # user's timezone
-    db: Prisma = Depends(get_db_instance)
-):
-    # if date given -> Returns full chat details (question + answer + timestamp) for that date.
-    # if date not given -> Returns grouped summary: [{ date, chat_count }] per day.
-    
-    chat_mappings = await db.chatmapping.find_many(
-        where={"userId": user_id},
-        include={"chat": True}
+
+@router.get("/getCollectionsByUserId/{user_id}", response_model=List[CollectionChatCount])
+async def get_collections_by_user(user_id: str, db: Prisma = Depends(get_db_instance)):
+    collections = await db.collection.find_many(where={"userId": user_id})
+
+    results = []
+    for collection in collections:
+        chats_count = await db.chat.count(where={"collectionId": collection.id})
+        results.append(
+            CollectionChatCount(
+                collectionId=collection.id,
+                title=collection.title,
+                chatsCount=chats_count
+            )
+        )
+
+    return results
+
+@router.get("/getChatsByCollectionId/{collection_id}", response_model=list[ChatResponse])
+async def get_chats_by_collection(collection_id: str, db: Prisma = Depends(get_db_instance)):
+    chats = await db.chat.find_many(
+        where={"collectionId": collection_id},
+        order={"timestamp": "asc"}
     )
+    return chats
 
-    if not chat_mappings:
-        return []
-
-    try:
-        user_zone = ZoneInfo(timezone)
-    except Exception:
-        user_zone = ZoneInfo("UTC")
-
-    # If date is provided -> return full chat details for that day
-    if date:
-        result: List[ChatDetail] = []
-        for mapping in chat_mappings:
-            local_dt = mapping.timestamp.astimezone(user_zone)
-            local_date_str = local_dt.strftime("%Y-%m-%d")
-            if local_date_str == date:
-                result.append(
-                    ChatDetail(
-                        timestamp=local_dt.isoformat(),
-                        question=mapping.chat.question,
-                        answer=mapping.chat.answer
-                    )
-                )
-
-        result.sort(key=lambda x: x.timestamp)
-        return result
-
-    # Else -> return daily summary counts
-    history_summary: Dict[str, int] = {}
-    for mapping in chat_mappings:
-        local_dt = mapping.timestamp.astimezone(user_zone)
-        local_date_str = local_dt.strftime("%Y-%m-%d")
-        history_summary[local_date_str] = history_summary.get(local_date_str, 0) + 1
-
-    summary_result = [
-        ChatSummary(date=d, chat_count=c)
-        for d, c in sorted(history_summary.items(), reverse=True)
-    ]
-
-    return summary_result
