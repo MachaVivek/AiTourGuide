@@ -10,6 +10,8 @@ import { SignupForm } from './components/sign-up';
 import { LoginForm } from './components/login-form';
 import { OTPForm } from './components/otp-form';
 import ForgotPassword from './components/forgot-password';
+import Profile from './components/Profile';
+import Notifications from './components/Notifications';
 
 function App() {
   return (
@@ -24,6 +26,8 @@ function App() {
       <Route path="/login" element={<LoginForm />} />
       <Route path="/otpVerification" element={<OTPForm />} />
       <Route path="/forgotPassword" element={<ForgotPassword />} />
+      <Route path="/profile" element={<Profile />} />
+      <Route path="/notifications" element={<Notifications />} />
       </Routes>
     </BrowserRouter>
     </ThemeProvider>
