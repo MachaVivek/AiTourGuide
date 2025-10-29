@@ -8,18 +8,31 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { useNavigate } from "react-router-dom"
+import type { FormEvent } from "react"
+import { toast } from "sonner"
 
 export function SignupForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const navigate = useNavigate();
+  const loginClickHandler = () => {
+    navigate("/login")
+  }
+
+  const registerHandler = (event: FormEvent) => {
+    event.preventDefault();
+    toast.success("You are registered successfully")
+    navigate("/userDashboard")
+  }
   return (
     <div className="bg-muted flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
       <div className="w-full max-w-sm md:max-w-4xl">
         <div className={cn("flex flex-col gap-6", className)} {...props}>
           <Card className="overflow-hidden p-0">
             <CardContent className="grid p-0 md:grid-cols-2">
-              <form className="p-6 md:p-8">
+              <form className="p-6 md:p-8" onSubmit={registerHandler}>
                 <FieldGroup>
                   <div className="flex flex-col items-center gap-2 text-center">
                     <h1 className="text-2xl font-bold">Create your account</h1>
@@ -61,7 +74,13 @@ export function SignupForm({
                     <Button type="submit">Create Account</Button>
                   </Field>
                   <FieldDescription className="text-center">
-                    Already have an account? <a href="#">Sign in</a>
+                    Already have an account?{" "}
+                    <span
+                      onClick={loginClickHandler}
+                      className="text-neutral-400 hover:underline cursor-pointer"
+                    >
+                      Sign in
+                    </span>
                   </FieldDescription>
                 </FieldGroup>
               </form>

@@ -1,6 +1,4 @@
-import {
-    GalleryVerticalEnd, ChevronRight
-} from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import {
     Sidebar, SidebarContent, SidebarFooter, SidebarGroup,
     SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
@@ -12,6 +10,7 @@ import {
     Collapsible, CollapsibleContent, CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 import { useState } from "react"
+import { Bot } from "lucide-react"
 
 const user = {
     name: "shadcn",
@@ -88,18 +87,20 @@ export function AppSidebar() {
     return (
         <Sidebar side="left" variant="inset" collapsible="offcanvas">
             <SidebarHeader>
+
                 <SidebarMenuButton
                     size="lg"
                     className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground border-2"
                 >
                     <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                        <GalleryVerticalEnd className="size-4" />
+                        <Bot className="size-6" />
                     </div>
                     <div className="flex flex-col gap-0.5 leading-none">
-                        <span className="font-medium">Documentation</span>
+                        <span className="font-medium">Ai Tour Guide</span>
                         <span className="">v 1.0.0</span>
                     </div>
                 </SidebarMenuButton>
+
                 <SearchForm />
             </SidebarHeader>
 

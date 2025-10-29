@@ -8,18 +8,31 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { toast } from "sonner"
+import { useNavigate } from "react-router-dom"
+import type { FormEvent } from "react"
 
 export default function ForgotPassword({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const navigate= useNavigate()
+  const changePasswordHandler = (event: FormEvent) => {
+    event.preventDefault();
+    if("1"=="1"){
+      toast.success("Password changed successfully")
+      navigate("/login")
+    }else{
+      toast.error("Error in changing password")
+    }
+  }
   return (
     <div className="bg-muted flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
       <div className="w-full max-w-sm md:max-w-4xl">
         <div className={cn("flex flex-col gap-6", className)} {...props}>
           <Card className="overflow-hidden p-0">
             <CardContent className="grid p-0 md:grid-cols-2">
-              <form className="p-6 md:p-8">
+              <form className="p-6 md:p-8" onSubmit={changePasswordHandler}>
                 <FieldGroup>
                   <div className="flex flex-col items-center gap-2 text-center">
                     <h1 className="text-2xl font-bold">Change Password</h1>

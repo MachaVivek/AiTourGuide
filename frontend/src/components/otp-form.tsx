@@ -13,8 +13,26 @@ import {
   InputOTPSeparator,
   InputOTPSlot,
 } from "@/components/ui/input-otp"
+import { useNavigate } from "react-router-dom"
+import { toast } from "sonner"
+import type { FormEvent } from "react"
 
 export function OTPForm({ className, ...props }: React.ComponentProps<"div">) {
+  const navigate= useNavigate();
+
+  const resendHandler = () =>{
+    toast.info("Otp sent again")
+  }
+
+  const otpVerification = (event: FormEvent) =>{
+    event.preventDefault();
+    if("1" === "1"){
+      toast.success("Otp verified")
+      navigate("/forgotPassword")
+    }else{
+      toast.error("Invalid Otp")
+    }
+  }
   return (
     <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
       <div className="w-full max-w-sm md:max-w-3xl">
@@ -24,7 +42,7 @@ export function OTPForm({ className, ...props }: React.ComponentProps<"div">) {
         >
           <Card className="flex-1 overflow-hidden p-0">
             <CardContent className="grid flex-1 p-0 md:grid-cols-2">
-              <form className="flex flex-col items-center justify-center p-6 md:p-8">
+              <form className="flex flex-col items-center justify-center p-6 md:p-8" onSubmit={otpVerification}>
                 <FieldGroup>
                   <Field className="items-center text-center">
                     <h1 className="text-2xl font-bold">Enter verification code</h1>
@@ -60,9 +78,17 @@ export function OTPForm({ className, ...props }: React.ComponentProps<"div">) {
                   </Field>
                   <Field>
                     <Button type="submit">Verify</Button>
+
                     <FieldDescription className="text-center">
-                      Didn&apos;t receive the code? <a href="#">Resend</a>
-                    </FieldDescription>
+                    Didn&apos;t receive the code?{" "}
+                    <span
+                      onClick={resendHandler}
+                      className="text-white hover:underline cursor-pointer"
+                    >
+                      Resend Otp
+                    </span>
+                  </FieldDescription>
+
                   </Field>
                 </FieldGroup>
               </form>
