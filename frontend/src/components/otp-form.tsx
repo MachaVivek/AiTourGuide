@@ -13,25 +13,29 @@ import {
   InputOTPSeparator,
   InputOTPSlot,
 } from "@/components/ui/input-otp"
-import { useNavigate } from "react-router-dom"
-import { toast } from "sonner"
-import type { FormEvent } from "react"
+import { useState, type ComponentProps, type FormEvent } from "react"
+import aiTourGuideImage4 from "@/assets/aiTourGuide_image4.png";
 
-export function OTPForm({ className, ...props }: React.ComponentProps<"div">) {
-  const navigate= useNavigate();
+interface OTPFormProps extends ComponentProps<"div"> {
+  email: string;
+  onVerify: (otp: string) => void;
+  onResend: () => void;
+}
 
-  const resendHandler = () =>{
-    toast.info("Otp sent again")
-  }
-
-  const otpVerification = (event: FormEvent) =>{
+export function OTPForm({
+  className,
+  email,
+  onVerify,
+  onResend,
+  ...props
+}: OTPFormProps) {
+  const [otp, setOtp] = useState("");
+  const otpVerification = async (event: FormEvent) => {
     event.preventDefault();
-    if("1" === "1"){
-      toast.success("Otp verified")
-      navigate("/forgotPassword")
-    }else{
-      toast.error("Invalid Otp")
-    }
+    onVerify(otp);
+  };
+  const resendHandler= () =>{
+    onResend();
   }
   return (
     <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
@@ -47,7 +51,7 @@ export function OTPForm({ className, ...props }: React.ComponentProps<"div">) {
                   <Field className="items-center text-center">
                     <h1 className="text-2xl font-bold">Enter verification code</h1>
                     <p className="text-muted-foreground text-sm text-balance">
-                      We sent a 6-digit code to your email
+                      We sent a 6-digit code to your {email}
                     </p>
                   </Field>
                   <Field>
@@ -59,6 +63,8 @@ export function OTPForm({ className, ...props }: React.ComponentProps<"div">) {
                       id="otp"
                       required
                       containerClassName="gap-4"
+                      value={otp}
+                      onChange={(value) => setOtp(value)}
                     >
                       <InputOTPGroup>
                         <InputOTPSlot index={0} />
@@ -94,9 +100,9 @@ export function OTPForm({ className, ...props }: React.ComponentProps<"div">) {
               </form>
               <div className="bg-muted relative hidden md:block">
                 <img
-                  src="/placeholder.svg"
+                  src={aiTourGuideImage4}
                   alt="Image"
-                  className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+                  className="absolute inset-0 h-full w-full object-cover dark:brightness-[1] dark:grayscale"
                 />
               </div>
             </CardContent>

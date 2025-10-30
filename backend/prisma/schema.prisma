@@ -9,28 +9,36 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-
 model User {
-  id          String         @id @default(uuid())
-  email       String         @unique
+  id          String       @id @default(uuid())
+  email       String       @unique
   password    String
+  name        String?
+  lastName    String?
+  phoneNo     String?
+  dob         String?
+  bio         String?
+  interests   String[]
+  gender      String?
+  otherInfo   String?
   collections Collection[]
 }
 
 model Collection {
-  id          String        @id @default(uuid())
-  title       String
-  createdAt   DateTime      @default(now())
-  userId      String
-  user        User          @relation(fields: [userId], references: [id])
-  chats       Chat[]
+  id         String   @id @default(uuid())
+  title      String
+  createdAt  DateTime @default(now())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  chats      Chat[]
+  isFavorite Boolean  @default(false)
 }
 
 model Chat {
-  id            String       @id @default(uuid())
-  question      String
-  answer        String
-  timestamp     DateTime     @default(now())
-  collectionId  String
-  collection    Collection   @relation(fields: [collectionId], references: [id])
+  id           String     @id @default(uuid())
+  question     String
+  answer       String
+  timestamp    DateTime   @default(now())
+  collectionId String
+  collection   Collection @relation(fields: [collectionId], references: [id])
 }

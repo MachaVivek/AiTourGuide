@@ -18,13 +18,13 @@ function App() {
     <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
     <BrowserRouter>
       <Routes>
-      <Route path="/" element={<Navigate to="/userDashboard" />} />
+      <Route path="/" element={<Navigate to="/login" />} />
       <Route path="/userDashboard" element={ <UserDashboard /> } />
       <Route path="/adminDashboard" element={<AdminDashboard />} />
       <Route path="/aboutUs" element={<AboutUs />} />
       <Route path="/register" element={<SignupForm />} />
       <Route path="/login" element={<LoginForm />} />
-      <Route path="/otpVerification" element={<OTPForm />} />
+      {/* <Route path="/otpVerification" element={<OTPForm />} /> */}
       <Route path="/forgotPassword" element={<ForgotPassword />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/notifications" element={<Notifications />} />

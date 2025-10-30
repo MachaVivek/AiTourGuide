@@ -42,7 +42,7 @@ const AuthorCard: React.FC<AuthorProps> = ({
               alt={name}
               className="w-36 h-36 rounded-full border-4 border-gray-700 object-cover transition-transform duration-500 group-hover:scale-105"
             />
-            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-gray-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="absolute inset-0 rounded-full bg-linear-to-tr from-gray-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
           </div>
 
           {/* Info Section */}

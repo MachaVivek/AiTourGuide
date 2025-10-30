@@ -44,4 +44,7 @@ async def login_user(request: LoginRequest, db: Prisma = Depends(get_db_instance
         raise HTTPException(status_code=401, detail="User not found")
     if not verify_password(request.password, user.password):
         raise HTTPException(status_code=401, detail="Invalid password")
-    return {"email": user.email}  # don't return password
+    
+    user_data = user.dict() if hasattr(user, "dict") else user
+    user_data.pop("password", None)
+    return user_data

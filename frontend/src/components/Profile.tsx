@@ -135,7 +135,7 @@ export default function Profile() {
                       onChange={(e) =>
                         setEditData({ ...editData, firstName: e.target.value })
                       }
-                      className="bg-neutral-900 border-neutral-700 text-neutral-100"
+                      className="bg-neutral-900 border-neutral-700 text-neutral-100 mt-2"
                     />
                   </div>
                   <div>
@@ -146,7 +146,7 @@ export default function Profile() {
                       onChange={(e) =>
                         setEditData({ ...editData, lastName: e.target.value })
                       }
-                      className="bg-neutral-900 border-neutral-700 text-neutral-100"
+                      className="bg-neutral-900 border-neutral-700 text-neutral-100 mt-2"
                     />
                   </div>
                 </div>
@@ -162,7 +162,7 @@ export default function Profile() {
                       onChange={(e) =>
                         setEditData({ ...editData, email: e.target.value })
                       }
-                      className="bg-neutral-900 border-neutral-700 text-neutral-100"
+                      className="bg-neutral-900 border-neutral-700 text-neutral-100 mt-2"
                     />
                   </div>
                   <div>
@@ -174,7 +174,7 @@ export default function Profile() {
                       onChange={(e) =>
                         setEditData({ ...editData, phone: e.target.value })
                       }
-                      className="bg-neutral-900 border-neutral-700 text-neutral-100"
+                      className="bg-neutral-900 border-neutral-700 text-neutral-100 mt-2"
                     />
                   </div>
                 </div>
@@ -188,7 +188,7 @@ export default function Profile() {
                     onChange={(e) =>
                       setEditData({ ...editData, bio: e.target.value })
                     }
-                    className="bg-neutral-900 border-neutral-700 text-neutral-100"
+                    className="bg-neutral-900 border-neutral-700 text-neutral-100 mt-2"
                   />
                 </div>
 
@@ -201,7 +201,7 @@ export default function Profile() {
                     onChange={(e) =>
                       setEditData({ ...editData, interests: e.target.value })
                     }
-                    className="bg-neutral-900 border-neutral-700 text-neutral-100"
+                    className="bg-neutral-900 border-neutral-700 text-neutral-100 mt-2"
                   />
                 </div>
 
@@ -216,7 +216,7 @@ export default function Profile() {
                       onChange={(e) =>
                         setEditData({ ...editData, dob: e.target.value })
                       }
-                      className="bg-neutral-900 border-neutral-700 text-neutral-100"
+                      className="bg-neutral-900 border-neutral-700 text-neutral-100 mt-2"
                     />
                   </div>
                   <div>
@@ -227,7 +227,7 @@ export default function Profile() {
                         setEditData({ ...editData, gender: value })
                       }
                     >
-                      <SelectTrigger className="bg-neutral-900 border-neutral-700 text-neutral-100">
+                      <SelectTrigger className="bg-neutral-900 border-neutral-700 text-neutral-100 mt-2">
                         <SelectValue placeholder="Select gender" />
                       </SelectTrigger>
                       <SelectContent className="bg-neutral-800 border-neutral-700">
@@ -248,7 +248,7 @@ export default function Profile() {
                     onChange={(e) =>
                       setEditData({ ...editData, otherInfo: e.target.value })
                     }
-                    className="bg-neutral-900 border-neutral-700 text-neutral-100"
+                    className="bg-neutral-900 border-neutral-700 text-neutral-100 mt-2"
                   />
                 </div>
               </div>

@@ -10,16 +10,22 @@ import {
 import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
 import { useNavigate } from "react-router-dom"
-import type { FormEvent } from "react"
-
+import { useState, type FormEvent } from "react"
+import aiTourGuideImage2 from "@/assets/aiTourGuide_image2.png";
 export default function ForgotPassword({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   const navigate= useNavigate()
+  const [password, setPassword]= useState("")
+  const [confirmPassword, setConfirmPassword]= useState("");
   const changePasswordHandler = (event: FormEvent) => {
     event.preventDefault();
     if("1"=="1"){
+      if(password !== confirmPassword){
+        toast.error("Password and Confirm password is not matching");
+        return;
+      }
       toast.success("Password changed successfully")
       navigate("/login")
     }else{
@@ -42,13 +48,13 @@ export default function ForgotPassword({
                       <FieldLabel htmlFor="password">Password</FieldLabel>
                      
                     </div>
-                    <Input id="password" type="password" required />
+                    <Input id="password" type="password" value={password} onChange={(e)=> setPassword(e.target.value)} required />
                   </Field>
                   <Field>
                         <FieldLabel htmlFor="confirm-password">
                           Confirm Password
                         </FieldLabel>
-                        <Input id="confirm-password" type="password" required />
+                        <Input id="confirm-password" type="password"  value={confirmPassword} onChange={(e)=> setConfirmPassword(e.target.value)} required />
                       </Field>
                   <Field>
                   <FieldDescription>
@@ -60,9 +66,9 @@ export default function ForgotPassword({
               </form>
               <div className="bg-muted relative hidden md:block">
                 <img
-                  src="/placeholder.svg"
+                  src={aiTourGuideImage2}
                   alt="Image"
-                  className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+                  className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.5] dark:grayscale"
                 />
               </div>
             </CardContent>
