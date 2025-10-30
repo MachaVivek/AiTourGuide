@@ -47,11 +47,13 @@ import { setUser } from "@/store/slices/userSlice"
 import { toast } from "sonner"
 import axios from "axios"
 import Loader from "./Loader"
+import { useNavigate } from "react-router-dom"
 
 export default function Profile() {
   const user_data = useAppSelector((state) => state.user);
-  const dispatch= useAppDispatch();
-  const [loading, setLoading]= useState<Boolean>(false);
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState<Boolean>(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const [user, setUserState] = useState({
@@ -69,7 +71,7 @@ export default function Profile() {
   const [editData, setEditData] = useState(user)
 
 
-  const handleSave = async() => {
+  const handleSave = async () => {
     setUserState(editData)
     const updatedUser = {
       id: user_data.id,
@@ -87,22 +89,22 @@ export default function Profile() {
 
     try {
       setLoading(true);
-      const response =await axios.post("/api/users/profile", updatedUser);
-      if(response){
+      const response = await axios.post("/api/users/profile", updatedUser);
+      if (response) {
         toast.success("User profile updated successfully")
         setIsDialogOpen(false);
       }
     } catch (error) {
       console.error(error);
       toast.error("Error in updating profile")
-    }finally{
+    } finally {
       setLoading(false);
     }
 
   }
 
   return (
-    loading ?  <Loader fullscreen /> : <div className="min-h-screen flex items-center justify-center bg-neutral-900 p-6">
+    loading ? <Loader fullscreen /> : <div className="min-h-screen flex items-center justify-center bg-neutral-900 p-6">
       <Card className="w-full max-w-2xl bg-neutral-800 text-neutral-100 border-neutral-700 shadow-2xl">
         <CardHeader className="flex items-center gap-4">
           <Avatar className="h-24 w-24 border border-neutral-600">
@@ -149,7 +151,15 @@ export default function Profile() {
         </CardContent>
 
         <CardFooter className="flex justify-end">
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <Button
+            variant="outline"
+            className="bg-neutral-700 hover:bg-neutral-600 text-neutral-100 mx-2"
+            onClick={() => navigate("/userDashboard")}
+          >
+            Go to Dashboard
+          </Button>
+
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button
                 variant="secondary"

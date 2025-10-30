@@ -26,6 +26,8 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { useNavigate } from "react-router-dom"
+import useAppDispatch from "@/hooks/useAppDispatch"
+import { clearUser } from "@/store/slices/userSlice"
 
 export function NavUser({
   user,
@@ -38,9 +40,11 @@ export function NavUser({
 }) {
   const { isMobile } = useSidebar()
   const navigate = useNavigate();
+  const dispatch= useAppDispatch();
 
   const logoutHandler = () =>{
     console.log("Logout");
+    dispatch(clearUser());
     navigate("/login")
   }
 

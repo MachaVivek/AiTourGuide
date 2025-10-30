@@ -11,12 +11,9 @@ import {
 } from "@/components/ui/collapsible"
 import { useState } from "react"
 import { Bot } from "lucide-react"
+import { useAppSelector } from "@/hooks/useAppSelector"
+import aiTourGuideLogo from "../../public/aiTourGuide_logo.png";
 
-const user = {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-}
 
 const navMain = [
     {
@@ -67,6 +64,14 @@ const navMain = [
 export function AppSidebar() {
     const [openFavorites, setOpenFavorites] = useState(true)
     const [openChats, setOpenChats] = useState(true)
+
+    const userData= useAppSelector((state) => state.user)
+
+    const user = {
+        name: userData.name ?? "User name",
+        email: userData.email ?? "user@example.com",
+        avatar: aiTourGuideLogo,
+    }
 
     // calculate flex distribution
     let favoritesFlex = 0

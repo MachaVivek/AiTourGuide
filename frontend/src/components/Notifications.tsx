@@ -26,6 +26,9 @@ interface Notification {
   image?: string
 }
 
+import aiTourGuideLogo from "../../public/aiTourGuide_logo.png";
+import aiTourGuideImage4 from "@/assets/aiTourGuide_image4.png";
+
 export default function Notifications() {
   const [notifications] = useState<Notification[]>([
     {
@@ -41,18 +44,24 @@ export default function Notifications() {
         "🧠 Track progress with AI-powered analytics",
         "👩‍🏫 Engage in interactive lessons and tasks",
       ],
-      image:
-        "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&auto=format&fit=crop&q=80",
+      image: aiTourGuideLogo
     },
     {
-      id: "2",
-      title: "System Update",
-      subtitle: "New version 2.5 released",
+      id: "3",
+      title: "System Enhancement Alert",
+      subtitle: "Improved performance and smoother workflows",
       type: "success",
-      time: "2 hours ago",
+      time: "5 hours ago",
       description:
-        "We’ve introduced performance improvements and new analytics dashboards for teachers.",
-    },
+        "Our backend and frontend systems just got faster! Enjoy a smoother experience and reduced loading times throughout the platform.",
+      points: [
+        "⚙️ Faster API response times",
+        "📊 Optimized dashboard rendering",
+        "🔒 Enhanced security protocols"
+      ],
+      image: aiTourGuideImage4
+    }
+    
   ])
 
   const [selected, setSelected] = useState<Notification | null>(
@@ -142,11 +151,9 @@ export default function Notifications() {
                 <img
                 src={selected.image}
                 alt="Notification"
-                className="w-full max-w-xl h-auto rounded-lg border border-neutral-700 shadow-md"
+                className="w-full max-w-xl h-110 rounded-lg border border-neutral-700 shadow-md"
               />
               )}
-
-             
 
               {selected.points && (
                 <ul className="list-disc list-inside space-y-1 text-neutral-300">
