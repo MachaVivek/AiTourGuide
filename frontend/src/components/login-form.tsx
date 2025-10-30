@@ -15,34 +15,56 @@ import aiTourGuideImage1 from "@/assets/aiTourGuide_image1.png";
 import { useState } from "react"
 import Loader from "./Loader"
 import { OTPForm } from "./otp-form"
+import axios from "axios"
+import useAppDispatch from "@/hooks/useAppDispatch"
+import { setUser } from "@/store/slices/userSlice"
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState<Boolean>(false);
   const [showOtpVerificationPage, setShowOtpVerificationPage] = useState<Boolean>(false);
 
-  let isAdmin = false;
-
   const onClickRegister = () => {
     navigate("/register")
   }
 
-  const loginHandler = (event: React.FormEvent) => {
+  const loginHandler = async (event: React.FormEvent) => {
     event.preventDefault();
     try {
-      console.log(email, password);
-      const response = {
-        isAdmin: false
+      const payload = {
+        email: email,
+        password: password
       }
+      const response = await axios.post("/api/users/login", payload);
       if (response) {
+        const res= response.data;
+        if (res.isAdmin) {
+          navigate("/adminDashboard")
+        } else {
+          navigate("/userDashboard")
+        }
+        const data = {
+          id: res.id,
+          name: res.name,
+          lastName: res.lastName,
+          email: res.email,
+          phoneNumber: res.phoneNumber,
+          bio: res.bio,
+          interests: res.interests,
+          dob: res.dob,
+          gender: res.gender,
+          otherInfo: res.otherInfo
+        }
+        dispatch(setUser(data))
         toast.success("Your are successfully logged in")
       }
-      if (isAdmin) navigate("/adminDashboard"); else navigate("/userDashboard")
     } catch (error) {
       console.error(error);
       toast.error("Error in loggging, please try again")

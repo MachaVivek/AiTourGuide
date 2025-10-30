@@ -41,29 +41,68 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select"
+import { useAppSelector } from "@/hooks/useAppSelector"
+import useAppDispatch from "@/hooks/useAppDispatch"
+import { setUser } from "@/store/slices/userSlice"
+import { toast } from "sonner"
+import axios from "axios"
+import Loader from "./Loader"
 
 export default function Profile() {
-  const [user, setUser] = useState({
-    firstName: "Vivek",
-    lastName: "Macha",
-    email: "machavivek2003@gmail.com",
-    phone: "+91 9876543210",
-    bio: "Building cool stuff with code 🚀",
-    interests: "AI, Web Development, Open Source",
-    dob: "2003-08-14",
-    gender: "Male",
-    otherInfo: "Loves dark mode and clean UIs",
+  const user_data = useAppSelector((state) => state.user);
+  const dispatch= useAppDispatch();
+  const [loading, setLoading]= useState<Boolean>(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const [user, setUserState] = useState({
+    firstName: user_data.name ?? "",
+    lastName: user_data.lastName ?? "",
+    email: user_data.email ?? "",
+    phone: user_data.phoneNumber ?? "",
+    bio: user_data.bio ?? "",
+    interests: user_data.interests,
+    dob: user_data.dob ?? "",
+    gender: user_data.gender ?? "",
+    otherInfo: user_data.otherInfo ?? "",
     avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Vivek",
   })
-
   const [editData, setEditData] = useState(user)
 
-  const handleSave = () => {
-    setUser(editData)
+
+  const handleSave = async() => {
+    setUserState(editData)
+    const updatedUser = {
+      id: user_data.id,
+      name: editData.firstName ?? "",
+      lastName: editData.lastName ?? "",
+      email: editData.email ?? "",
+      phoneNumber: editData.phone ?? "",
+      bio: editData.bio ?? "",
+      interests: editData.interests,
+      dob: editData.dob ?? "",
+      gender: editData.gender ?? "",
+      otherInfo: editData.otherInfo ?? "",
+    };
+    dispatch(setUser(updatedUser));
+
+    try {
+      setLoading(true);
+      const response =await axios.post("/api/users/profile", updatedUser);
+      if(response){
+        toast.success("User profile updated successfully")
+        setIsDialogOpen(false);
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Error in updating profile")
+    }finally{
+      setLoading(false);
+    }
+
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-neutral-900 p-6">
+    loading ?  <Loader fullscreen /> : <div className="min-h-screen flex items-center justify-center bg-neutral-900 p-6">
       <Card className="w-full max-w-2xl bg-neutral-800 text-neutral-100 border-neutral-700 shadow-2xl">
         <CardHeader className="flex items-center gap-4">
           <Avatar className="h-24 w-24 border border-neutral-600">
@@ -110,7 +149,7 @@ export default function Profile() {
         </CardContent>
 
         <CardFooter className="flex justify-end">
-          <Dialog>
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button
                 variant="secondary"
@@ -120,7 +159,7 @@ export default function Profile() {
               </Button>
             </DialogTrigger>
             <DialogContent className="bg-neutral-800 border border-neutral-700 text-neutral-100 max-w-lg">
-              <DialogHeader>
+              <DialogHeader onClick={() => setIsDialogOpen(true)}>
                 <DialogTitle>Edit Profile</DialogTitle>
               </DialogHeader>
 
@@ -197,9 +236,12 @@ export default function Profile() {
                   <Label htmlFor="interests">Interests</Label>
                   <Input
                     id="interests"
-                    value={editData.interests}
+                    value={editData.interests ? editData.interests.join(", ") : ""}
                     onChange={(e) =>
-                      setEditData({ ...editData, interests: e.target.value })
+                      setEditData({
+                        ...editData,
+                        interests: e.target.value.split(",").map((i) => i.trim()),
+                      })
                     }
                     className="bg-neutral-900 border-neutral-700 text-neutral-100 mt-2"
                   />

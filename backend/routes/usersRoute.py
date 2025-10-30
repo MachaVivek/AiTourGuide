@@ -22,6 +22,19 @@ class LoginRequest(BaseModel):
     email: EmailStr
     password: str
 
+class UpdateProfileRequest(BaseModel):
+    id: str
+    name: str | None = None
+    lastName: str | None = None
+    email: str | None = None
+    phoneNumber: str | None = None
+    bio: str | None = None
+    interests: list[str] | None = None
+    dob: str | None = None
+    gender: str | None = None
+    otherInfo: str | None = None
+
+
 @router.post("/register", response_model=UserCreate)
 async def create_user(user: UserCreate, db: Prisma = Depends(get_db_instance)):
     # Check if email already exists
@@ -44,7 +57,51 @@ async def login_user(request: LoginRequest, db: Prisma = Depends(get_db_instance
         raise HTTPException(status_code=401, detail="User not found")
     if not verify_password(request.password, user.password):
         raise HTTPException(status_code=401, detail="Invalid password")
-    
-    user_data = user.dict() if hasattr(user, "dict") else user
+
+    if hasattr(user, "model_dump"):
+        user_data = user.model_dump()
+    elif hasattr(user, "dict"):
+        user_data = user.dict()
+    else:
+        user_data = dict(user)
+
     user_data.pop("password", None)
+
+    user_data["isAdmin"] = True if request.email == "vivek@gmail.com" else False
+
     return user_data
+
+@router.post("/profile")
+async def update_profile(request: UpdateProfileRequest, db: Prisma = Depends(get_db_instance)):
+    # Check if user exists
+    existing_user = await db.user.find_unique(where={"id": request.id})
+    if not existing_user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    # Update user
+    updated_user = await db.user.update(
+        where={"id": request.id},
+        data={
+            "name": request.name,
+            "lastName": request.lastName,
+            "email": request.email,
+            "phoneNo": request.phoneNumber,
+            "bio": request.bio,
+            "interests": request.interests or [],
+            "dob": request.dob,
+            "gender": request.gender,
+            "otherInfo": request.otherInfo,
+        },
+    )
+
+    # Convert to dict safely
+    if hasattr(updated_user, "model_dump"):
+        user_data = updated_user.model_dump()
+    elif hasattr(updated_user, "dict"):
+        user_data = updated_user.dict()
+    else:
+        user_data = dict(updated_user)
+
+    user_data.pop("password", None)
+
+    return {"message": "Profile updated successfully", "data": user_data}

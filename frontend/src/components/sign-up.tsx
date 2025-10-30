@@ -14,6 +14,7 @@ import { toast } from "sonner"
 import aiTourGuideImage3 from "@/assets/aiTourGuide_image3.png";
 import { OTPForm } from "./otp-form"
 import Loader from "./Loader"
+import axios from "axios";
 
 export function SignupForm({
   className,
@@ -51,15 +52,18 @@ export function SignupForm({
   }
 
   // when user enter otp and click on verify
-  const otpVerification= (otp :string) =>{
+  const otpVerification= async(otp :string) =>{
     if(otp === generatedOtp){
       toast.success("Otp verified");
       setShowOtpVerificationPage(false);
       // call the backend with the user data
       try {
-        console.log(email, password)
         setLoading(true);
-        const response= {}
+        const payload= {
+          email: email,
+          password: password
+        }
+        const response= await axios.post("/api/users/register", payload);
         if(response){
           toast.success("Register successfull")
           navigate("/userDashboard");

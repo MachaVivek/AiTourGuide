@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from middleware.exceptionHandler import catch_exception_middleware
 from  prisma_instance import db, connect_db, disconnect_db
 from contextlib import asynccontextmanager
+from fastapi import APIRouter
 
 from routes.uploadPdfsRoute import router as upload_pdfs_router
 from routes.userQueryRoute import router as user_query_router
@@ -45,10 +46,23 @@ app.add_middleware(
 
 # adding middleware
 app.middleware("http")(catch_exception_middleware)
- 
 
 # include routes
-app.include_router(upload_pdfs_router)
-app.include_router(user_query_router)
-app.include_router(user_router)
-app.include_router(chats_router)
+api_router = APIRouter(prefix="/api")
+
+@api_router.get("/health", tags=["Health"])
+async def health_check():
+    try:
+        await db.execute_raw("SELECT 1;")
+        return {"status": "ok", "database": "connected"}
+    except Exception as e:
+        return {"status": "ok", "database": f"error: {str(e)}"}
+    
+
+api_router.include_router(upload_pdfs_router)
+api_router.include_router(user_query_router)
+api_router.include_router(user_router)
+api_router.include_router(chats_router)
+
+
+app.include_router(api_router)
