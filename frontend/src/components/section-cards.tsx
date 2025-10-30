@@ -7,25 +7,33 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 
-export function SectionCards() {
-    const data= {
-        users: {
-            count: 10,
-            message: "Total users enrolled"
-        },
-        chats:{
-            count: 20,
-            message: "Total messages generated"
-        },
-        collections: {
-            count: 10,
-            message: "Total Collections created"
-        },
-        rating:{
-            rating: 5,
-            message: "Application growing"
-        }
-    }
+export interface ISectionData {
+  users: {
+    count: number
+    message: string
+  }
+  chats: {
+    count: number
+    message: string
+  }
+  collections: {
+    count: number
+    message: string
+  }
+  rating: {
+    rating: number
+    message: string
+  }
+}
+
+interface SectionCardsProps {
+  data: ISectionData
+}
+
+
+
+export function SectionCards({ data }: SectionCardsProps)  {
+
   return (
     <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
       <Card className="@container/card">
