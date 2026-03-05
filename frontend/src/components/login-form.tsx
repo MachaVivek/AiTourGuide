@@ -44,7 +44,7 @@ export function LoginForm({
       }
       const response = await axios.post("/api/users/login", payload);
       if (response) {
-        const res= response.data;
+        const res = response.data;
         if (res.isAdmin) {
           navigate("/adminDashboard")
         } else {
@@ -66,8 +66,16 @@ export function LoginForm({
         toast.success("Your are successfully logged in")
       }
     } catch (error) {
-      console.error(error);
-      toast.error("Error in loggging, please try again")
+      let message= "Error logging in, please try again";
+      if (axios.isAxiosError(error)) {
+        const errRes = error.response?.data;
+        console.log("errRes", errRes);
+        message =
+          errRes?.detail ||
+          "Error logging in, please try again";
+      }
+      toast.error(message)
+
     } finally {
       setLoading(false);
     }

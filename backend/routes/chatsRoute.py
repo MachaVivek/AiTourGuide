@@ -32,6 +32,7 @@ class CollectionChatCount(BaseModel):
     collectionId: str
     title: str
     chatsCount: int
+    isFavorite: bool
 
 
 router = APIRouter(prefix="/chats", tags=["Chats"])
@@ -69,7 +70,6 @@ async def create_chat(chat_data: ChatCreate, db: Prisma = Depends(get_db_instanc
     return new_chat
 
 
-
 @router.get("/getCollectionsByUserId/{user_id}", response_model=List[CollectionChatCount])
 async def get_collections_by_user(user_id: str, db: Prisma = Depends(get_db_instance)):
     collections = await db.collection.find_many(where={"userId": user_id})
@@ -81,7 +81,8 @@ async def get_collections_by_user(user_id: str, db: Prisma = Depends(get_db_inst
             CollectionChatCount(
                 collectionId=collection.id,
                 title=collection.title,
-                chatsCount=chats_count
+                chatsCount=chats_count,
+                isFavorite=collection.isFavorite
             )
         )
 
@@ -94,6 +95,20 @@ async def get_chats_by_collection(collection_id: str, db: Prisma = Depends(get_d
         order={"timestamp": "asc"}
     )
     return chats
+
+
+@router.post("/toggleFavorite/{collection_id}")
+async def toggle_favorite(collection_id: str, db: Prisma = Depends(get_db_instance)):
+    collection = await db.collection.find_unique(where={"id": collection_id})
+    if not collection:
+        raise HTTPException(status_code=404, detail="Collection not found")
+
+    updated_collection = await db.collection.update(
+        where={"id": collection_id},
+        data={"isFavorite": not collection.isFavorite}
+    )
+
+    return {"message": "Favorite status toggled successfully", "isFavorite": updated_collection.isFavorite}
 
 @router.get("/adminReport")
 async def admin_report(db: Prisma = Depends(get_db_instance)):

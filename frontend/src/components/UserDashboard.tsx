@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Sparkles } from "lucide-react";
+import { Send, Sparkles, AlertTriangle } from "lucide-react";
 import { AppSidebar } from "@/components/app-sidebar";
 import {
   Breadcrumb,
@@ -16,6 +16,9 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { toast } from "sonner";
+import ReactMarkdown from "react-markdown";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -33,6 +36,30 @@ export default function UserDashboard() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
+  const [selectedChatTitle, setSelectedChatTitle] = useState<string>("");
+  const [refreshTrigger, setRefreshTrigger] = useState("");
+
+  const handleChatSelect = async (collectionId: string, title: string) => {
+    setSelectedChatId(collectionId);
+    setSelectedChatTitle(title);
+    setIsLoading(true);
+    try {
+      const res = await axios.get(`/api/chats/getChatsByCollectionId/${collectionId}`);
+      const fetchedChats = res.data;
+      const formattedMessages: ChatMessage[] = [];
+      fetchedChats.forEach((chat: any) => {
+        formattedMessages.push({ role: "user", content: chat.question });
+        formattedMessages.push({ role: "assistant", content: chat.answer });
+      });
+      setMessages(formattedMessages);
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to load messages");
+    } finally {
+      setIsLoading(false);
+    }
+  };
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const handleSend = async () => {
@@ -40,18 +67,40 @@ export default function UserDashboard() {
 
     const userMessage: ChatMessage = { role: "user", content: input };
     setMessages((prev) => [...prev, userMessage]);
+    const currentQuestion = input;
     setInput("");
     setIsLoading(true);
 
-    // Simulated AI response
-    setTimeout(() => {
+    try {
+      const formData = new FormData();
+      formData.append("question", currentQuestion);
+
+      const response = await axios.post("/api/user-query", formData);
+
+      // Handle response: check for object with result/answer or direct string
+      const aiText = response.data?.response ?? "No response from the server";
+
       const aiResponse: ChatMessage = {
         role: "assistant",
-        content: `Response to: "${userMessage.content}"`,
+        content: aiText,
       };
       setMessages((prev) => [...prev, aiResponse]);
+
+      // If a chat is selected, save the conversation to the database
+      if (selectedChatId) {
+        await axios.post("/api/chats/createChat", {
+          collectionId: selectedChatId,
+          question: currentQuestion,
+          answer: aiText
+        });
+        setRefreshTrigger(`${selectedChatId}|${Date.now()}`);
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to get response");
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
 
@@ -73,7 +122,7 @@ export default function UserDashboard() {
   return (
     <div className="">
       <SidebarProvider>
-        <AppSidebar />
+        <AppSidebar onSelectChat={handleChatSelect} refreshTrigger={refreshTrigger} />
         <SidebarInset>
           <div className="flex flex-col h-screen overflow-hidden bg-neutral-900 text-gray-100">
 
@@ -84,11 +133,11 @@ export default function UserDashboard() {
                 <Breadcrumb>
                   <BreadcrumbList>
                     <BreadcrumbItem className="hidden md:block">
-                      <BreadcrumbLink href="#">AI Assistant</BreadcrumbLink>
+                      <BreadcrumbLink href="/userDashboard">AI Assistant</BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbSeparator className="hidden md:block" />
                     <BreadcrumbItem>
-                      <BreadcrumbPage>Chat</BreadcrumbPage>
+                      <BreadcrumbPage>{selectedChatTitle || "New Chat"}</BreadcrumbPage>
                     </BreadcrumbItem>
                   </BreadcrumbList>
                 </Breadcrumb>
@@ -103,6 +152,15 @@ export default function UserDashboard() {
               </button>
             </header>
 
+            {!selectedChatId && (
+              <div className="bg-yellow-900/20 border border-yellow-600/30 text-yellow-200 px-4 py-3 mx-4 mt-4 rounded-lg flex items-center gap-3 shadow-sm">
+                <AlertTriangle className="size-5 text-yellow-500 shrink-0" />
+                <p className="text-sm">
+                  <span className="font-semibold">Temporary Chat:</span> Messages are not saved. Create a new chat or select an existing one to save history.
+                </p>
+              </div>
+            )}
+
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {messages.map((msg, index) => (
                 <div
@@ -116,7 +174,11 @@ export default function UserDashboard() {
                       : "bg-neutral-800 text-gray-200"
                       }`}
                   >
-                    {msg.content}
+                    <div className="[&>ul]:list-disc [&>ul]:pl-4 [&>ol]:list-decimal [&>ol]:pl-4 [&>strong]:font-bold">
+                      <ReactMarkdown>
+                        {msg.content}
+                      </ReactMarkdown>
+                    </div>
                   </div>
                 </div>
               ))}
