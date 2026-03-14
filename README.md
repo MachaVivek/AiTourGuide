@@ -91,3 +91,24 @@ Backend
        9. **LLM generates the final answer** .
        10. **Answer is returned to the user** .
 * Embeddings used and llm model used-> used the hugging face modal [sentence-transformers/all-MiniLM-L6-v2] and generating the local vector embeddings. For the llm model [llama-3.1-8b-instan] i used the grok model.
+* 
+
+Frontend
+
+* Pages
+  1. userDashboard -> show the left side bar containg the conversation you have doen with the ai and it divide them into two sections one section having the favorites and other have all except the favorite. This side bar has search filter for conversations and a button to start a new conversation.  and to the right side you have the space for chating with ai and it shows the completed messages along with the input field for asking questions.
+  2. Admin dashboard -> contains 3 sections
+     1. stats: related to total chats, conversations, users etc
+     2. upload section: from here only the admin can able to upload the pdf or give the url so that the ai will take the data from it and train itself.
+     3. users table: shows the user name, user chats and converstaion count. when the admin clicks on the name then he can able to see the selected user profile also.
+  3. about us -> it shows my details like developer page
+  4. register -> to register the user by asking username, name and password
+  5. login -> to login the user by checking whether the user present in the db or not
+  6. forgotPassword -> it is like when the user enter email and after otp verificaion then he can able to change the password and login with new password
+  7. profile -> here the user can able to see the profile and able to edit the profile details
+  8. notifications -> this is sample static page where the notifcaion has to be shown. for now soem dummy notifcaions are displayed and the feature has to implemented in the future.
+  9. pageNotFound -> simple page which shows this page is not present and ask you to go to dashboard or login page based on your autenticaion status.
+* Redux usage -> just stored the user details in the redux when the user logs inorder to use that informaiton anywhere in between the pages and to use them to send to backend etc.
+* Hooks -> app selector and app dispatch hooks to control the redux. useMobile hook for the checking whether it is small screen or large screen.
+* Toasts -> used toasts for simple messages and make the user interactive the ui.
+* for mainting responsives across the application i am using the Shadcn components for the appliations and some customzed componetns using the shadcn basic components.

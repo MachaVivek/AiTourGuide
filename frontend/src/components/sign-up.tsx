@@ -45,49 +45,62 @@ export function SignupForm({
   }
 
   // user clicks on register button then otp is generated
-  const registerHandler = (event: FormEvent) => {
+  const registerHandler = async (event: FormEvent) => {
     event.preventDefault();
     if (password !== confirmPassword) {
       toast.error("Password and Confirm Password is not matching");
       return;
     }
-    generateOtp();
+    await sendOtpRequest();
   }
-  // now user visible otp page where he enter otp
-  const [generatedOtp, setGeneratedOtp] = useState<String>("");
-  const generateOtp = () => {
-    if(showOtpVerificationPage === false){
-      setShowOtpVerificationPage(true);
+
+  const sendOtpRequest = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.post(`/api/users/send-otp?email=${email}`);
+      if (response) {
+        if (showOtpVerificationPage === false) {
+          setShowOtpVerificationPage(true);
+        }
+        toast.info("An OTP has been sent to your email.");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to send OTP. Please try again.");
+    } finally {
+      setLoading(false);
     }
-    setGeneratedOtp("123456");
-    toast.info("Otp has sent to your email");
   }
 
   // when user enter otp and click on verify
   const otpVerification= async(otp :string) =>{
-    if(otp === generatedOtp){
-      toast.success("Otp verified");
-      setShowOtpVerificationPage(false);
-      // call the backend with the user data
-      try {
-        setLoading(true);
+    setLoading(true);
+    try {
+      const verifyResponse = await axios.post(`/api/users/verify-otp?email=${email}&otp=${otp}`);
+      if (verifyResponse.data.message === "OTP verified") {
+        toast.success("OTP verified successfully");
+        setShowOtpVerificationPage(false);
+        
+        // call the backend with the user data
         const payload= {
           email: email,
           password: password
         }
-        const response= await axios.post("/api/users/register", payload);
-        if(response){
-          toast.success("Register successfull")
-          navigate("/userDashboard");
+        const registerResponse = await axios.post("/api/users/register", payload);
+        if(registerResponse){
+          toast.success("Register successful. Please log in.");
+          navigate("/login");
         }
-      } catch (error) {
-        console.error(error);
-        toast.error("Error in register, please try again")
-      }finally{
-        setLoading(false);
       }
-    }else{
-      toast.error("Invalid Otp")
+    } catch (error) {
+      let message = "Failed to verify OTP or register. Please try again.";
+      if (axios.isAxiosError(error)) {
+        message = error.response?.data?.detail || message;
+      }
+      toast.error(message);
+      console.error(error);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -98,7 +111,7 @@ export function SignupForm({
       {
         showOtpVerificationPage
           ?
-          <OTPForm email={email} onVerify={otpVerification} onResend={generateOtp} /> :
+          <OTPForm email={email} onVerify={otpVerification} onResend={sendOtpRequest} /> :
           <div className="bg-muted flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
             <div className="w-full max-w-sm md:max-w-4xl">
               <div className={cn("flex flex-col gap-6", className)} {...props}>
