@@ -45,3 +45,8 @@ def llm_chain(retriever):
     )
 
     return Qa_chain
+
+# stuff → put all docs together in one prompt
+# map_reduce → answer each doc then combine
+# refine → answer step by step improving result
+# map_rerank → score answers and pick best

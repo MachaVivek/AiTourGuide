@@ -25,6 +25,10 @@ embedding_model = HuggingFaceEmbeddings(
     encode_kwargs={"normalize_embeddings": True}
 )
 
+# Initialize Pinecone client and index globally (runs once on startup)
+pc = Pinecone(api_key=os.getenv("PINECONE_API_KEY"))
+pinecone_index = pc.Index(os.getenv("PINECONE_INDEX_NAME"))
+
 def get_huggingface_embedding(text: str):
     """
     Get a single text embedding using local Hugging Face model.
@@ -32,21 +36,16 @@ def get_huggingface_embedding(text: str):
     return embedding_model.embed_query(text)
 
 
-# -------------------- FastAPI Endpoint --------------------
 @router.post("/user-query")
 async def userQuery(question: str = Form(...)):
     try:
         logger.info(f"Received user query: {question}")
 
-        # Initialize Pinecone client and index
-        pc = Pinecone(api_key=os.getenv("PINECONE_API_KEY"))
-        index = pc.Index(os.getenv("PINECONE_INDEX_NAME"))
-
         # Generate embedding for the query using local Hugging Face
         embedded_query = get_huggingface_embedding(question)
 
         # Search similar documents in Pinecone
-        res = index.query(
+        res = pinecone_index.query(
             vector=embedded_query,
             top_k=5,
             include_metadata=True
