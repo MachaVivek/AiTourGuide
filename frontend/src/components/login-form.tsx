@@ -12,12 +12,13 @@ import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
 import aiTourGuideImage1 from "@/assets/aiTourGuide_image1.png";
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Loader from "./Loader"
 import { OTPForm } from "./otp-form"
 import axios from "axios"
 import useAppDispatch from "@/hooks/useAppDispatch"
 import { setUser } from "@/store/slices/userSlice"
+import { useAppSelector } from "@/hooks/useAppSelector"
 
 export function LoginForm({
   className,
@@ -25,11 +26,22 @@ export function LoginForm({
 }: React.ComponentProps<"div">) {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.user);
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState<Boolean>(false);
   const [showOtpVerificationPage, setShowOtpVerificationPage] = useState<Boolean>(false);
+
+  useEffect(() => {
+    if (user && user.email) {
+      if (user.email === "vivek@gmail.com") {
+        navigate("/adminDashboard", { replace: true });
+      } else {
+        navigate("/userDashboard", { replace: true });
+      }
+    }
+  }, [user, navigate]);
 
   const onClickRegister = () => {
     navigate("/register")
@@ -37,6 +49,7 @@ export function LoginForm({
 
   const loginHandler = async (event: React.FormEvent) => {
     event.preventDefault();
+    setLoading(true);
     try {
       const payload = {
         email: email,
@@ -81,28 +94,51 @@ export function LoginForm({
     }
   }
 
-  const [generatedOtp, setGeneratedOtp] = useState<String>("");
   // when user clicks on forgor password
-  const forgotPasswordHandler = () => {
-    generateOtp();
+  const forgotPasswordHandler = async () => {
+    if (!email) {
+      toast.error("Please enter your email to reset password");
+      return;
+    }
+    await sendOtpRequest();
   }
   // it will generate otp
-  const generateOtp = () => {
-    if (showOtpVerificationPage === false) {
-      setShowOtpVerificationPage(true);
+  const sendOtpRequest = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.post(`/api/users/send-otp?email=${email}`);
+      if (response) {
+        if (showOtpVerificationPage === false) {
+          setShowOtpVerificationPage(true);
+        }
+        toast.info("An OTP has been sent to your email.");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to send OTP. Please try again.");
+    } finally {
+      setLoading(false);
     }
-    setGeneratedOtp("123456");
-    toast.info("Otp has sent to your email");
   }
   // when user enter otp and click on verify
-  const otpVerification = (otp: string) => {
-    if (otp === generatedOtp) {
-      toast.success("Otp verified");
-      setShowOtpVerificationPage(false);
-      // now navigate to the forgotpassword page
-      navigate("/forgotPassword");
-    } else {
-      toast.error("Invalid Otp")
+  const otpVerification = async (otp: string) => {
+    setLoading(true);
+    try {
+      const response = await axios.post(`/api/users/verify-otp?email=${email}&otp=${otp}`);
+      if (response.data.message === "OTP verified") {
+        toast.success("OTP verified successfully");
+        setShowOtpVerificationPage(false);
+        navigate("/forgotPassword", { state: { email } });
+      }
+    } catch (error) {
+      let message = "Failed to verify OTP. Please try again.";
+      if (axios.isAxiosError(error)) {
+        message = error.response?.data?.detail || message;
+      }
+      toast.error(message);
+      console.error(error);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -111,7 +147,7 @@ export function LoginForm({
       {loading && <Loader fullscreen />}
 
       {showOtpVerificationPage ?
-        <OTPForm email={email} onVerify={otpVerification} onResend={generateOtp} /> : <div className="bg-muted flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
+        <OTPForm email={email} onVerify={otpVerification} onResend={sendOtpRequest} /> : <div className="bg-muted flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
           <div className="w-full max-w-sm md:max-w-4xl">
             <div className={cn("flex flex-col gap-6", className)} {...props}>
               <Card className="overflow-hidden p-0">

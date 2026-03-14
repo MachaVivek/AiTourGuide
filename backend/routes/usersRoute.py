@@ -1,5 +1,6 @@
 from pydantic import BaseModel, EmailStr
 from fastapi import APIRouter, Depends, HTTPException
+from otpService import generate_otp, verify_otp
 from prisma_client import Prisma
 from dependencies import get_db_instance
 import bcrypt
@@ -33,6 +34,10 @@ class UpdateProfileRequest(BaseModel):
     dob: str | None = None
     gender: str | None = None
     otherInfo: str | None = None
+
+class UpdatePasswordRequest(BaseModel):
+    email: EmailStr
+    newPassword: str
 
 
 @router.post("/register", response_model=UserCreate)
@@ -105,3 +110,28 @@ async def update_profile(request: UpdateProfileRequest, db: Prisma = Depends(get
     user_data.pop("password", None)
 
     return {"message": "Profile updated successfully", "data": user_data}
+
+
+@router.post("/send-otp")
+async def send_otp(email: str):
+    await generate_otp(email)
+    return {"message": "OTP sent to email"}
+
+
+@router.post("/verify-otp")
+def verify(email: str, otp: str):
+    if verify_otp(email, otp):
+        return {"message": "OTP verified"}
+    raise HTTPException(status_code=400, detail="Invalid or expired OTP")
+
+@router.post("/update-password")
+async def update_password(request: UpdatePasswordRequest, db: Prisma = Depends(get_db_instance)):
+    user = await db.user.find_unique(where={"email": request.email})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    await db.user.update(
+        where={"email": request.email},
+        data={"password": hash_password(request.newPassword)}
+    )
+    return {"message": "Password updated successfully"}

@@ -11,6 +11,7 @@ import { LoginForm } from './components/login-form';
 import ForgotPassword from './components/forgot-password';
 import Profile from './components/Profile';
 import Notifications from './components/Notifications';
+import NotFound from './components/NotFound';
 
 function App() {
   return (
@@ -26,6 +27,7 @@ function App() {
       <Route path="/forgotPassword" element={<ForgotPassword />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/notifications" element={<Notifications />} />
+      <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
     </ThemeProvider>

@@ -9,34 +9,77 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
-import { useNavigate } from "react-router-dom"
-import { useState, type FormEvent } from "react"
+import { useNavigate, useLocation } from "react-router-dom"
+import { useState, useEffect, type FormEvent } from "react"
 import aiTourGuideImage2 from "@/assets/aiTourGuide_image2.png";
+import axios from "axios";
+import Loader from "./Loader";
+
 export default function ForgotPassword({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   const navigate= useNavigate()
+  const location = useLocation();
+  const email = location.state?.email;
+
   const [password, setPassword]= useState("")
   const [confirmPassword, setConfirmPassword]= useState("");
-  const changePasswordHandler = (event: FormEvent) => {
+  const [loading, setLoading] = useState<boolean>(false);
+
+  // Redirect to login if accessed directly without OTP verification
+  useEffect(() => {
+    if (!email) {
+      toast.error("Unauthorized access. Please verify OTP first.");
+      navigate("/login", { replace: true });
+    }
+  }, [email, navigate]);
+
+  if (!email) {
+    return null; // Return null to prevent flashing the form before redirect
+  }
+
+  const changePasswordHandler = async (event: FormEvent) => {
     event.preventDefault();
-    if("1"=="1"){
-      if(password !== confirmPassword){
-        toast.error("Password and Confirm password is not matching");
-        return;
+    if (!email) {
+      toast.error("Session expired or missing email. Please request OTP again.");
+      navigate("/login", { replace: true });
+      return;
+    }
+    if(password !== confirmPassword){
+      toast.error("Password and Confirm password is not matching");
+      return;
+    }
+    
+    setLoading(true);
+    try {
+      const response = await axios.post("/api/users/update-password", {
+        email: email,
+        newPassword: password
+      });
+
+      if (response.data.message === "Password updated successfully") {
+        toast.success("Password updated successfully! Please login.");
+        navigate("/login");
       }
-      toast.success("Password changed successfully")
-      navigate("/login")
-    }else{
-      toast.error("Error in changing password")
+    } catch (error) {
+      let message = "Failed to update password. Please try again.";
+      if (axios.isAxiosError(error)) {
+        message = error.response?.data?.detail || message;
+      }
+      toast.error(message);
+      console.error(error);
+    } finally {
+      setLoading(false);
     }
   }
   return (
-    <div className="bg-muted flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm md:max-w-4xl">
-        <div className={cn("flex flex-col gap-6", className)} {...props}>
-          <Card className="overflow-hidden p-0">
+    <>
+      {loading && <Loader fullscreen />}
+      <div className="bg-muted flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
+        <div className="w-full max-w-sm md:max-w-4xl">
+          <div className={cn("flex flex-col gap-6", className)} {...props}>
+            <Card className="overflow-hidden p-0">
             <CardContent className="grid p-0 md:grid-cols-2">
               <form className="p-6 md:p-8" onSubmit={changePasswordHandler}>
                 <FieldGroup>
@@ -77,7 +120,8 @@ export default function ForgotPassword({
             Ai tour guide with you then no worries about your journey
           </FieldDescription>
         </div>
+        </div>
       </div>
-    </div>
+    </>
   )
 }

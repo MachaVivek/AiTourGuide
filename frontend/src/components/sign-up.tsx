@@ -9,24 +9,36 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useNavigate } from "react-router-dom"
-import { useState, type FormEvent } from "react"
+import { useState, useEffect, type FormEvent } from "react"
 import { toast } from "sonner"
 import aiTourGuideImage3 from "@/assets/aiTourGuide_image3.png";
 import { OTPForm } from "./otp-form"
 import Loader from "./Loader"
 import axios from "axios";
+import { useAppSelector } from "@/hooks/useAppSelector"
 
 export function SignupForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   const navigate = useNavigate();
+  const user = useAppSelector((state) => state.user);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showOtpVerificationPage, setShowOtpVerificationPage] = useState<Boolean>(false);
   const [loading, setLoading] = useState<Boolean>(false);
+
+  useEffect(() => {
+    if (user && user.email) {
+      if (user.email === "vivek@gmail.com") {
+        navigate("/adminDashboard", { replace: true });
+      } else {
+        navigate("/userDashboard", { replace: true });
+      }
+    }
+  }, [user, navigate]);
 
   const loginClickHandler = () => {
     navigate("/login")
