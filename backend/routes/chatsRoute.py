@@ -40,75 +40,96 @@ router = APIRouter(prefix="/chats", tags=["Chats"])
 
 @router.post("/createCollection", response_model=CollectionResponse)
 async def create_collection(collection_data: CollectionCreate, db: Prisma = Depends(get_db_instance)):
-    user = await db.user.find_unique(where={"id": collection_data.userId})
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+    try:
+        user = await db.user.find_unique(where={"id": collection_data.userId})
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
 
-    new_collection = await db.collection.create(
-        data={
-            "title": collection_data.title,
-            "userId": collection_data.userId
-        }
-    )
-    return new_collection
+        new_collection = await db.collection.create(
+            data={
+                "title": collection_data.title,
+                "userId": collection_data.userId
+            }
+        )
+        return new_collection
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 
 @router.post("/createChat", response_model=ChatResponse)
 async def create_chat(chat_data: ChatCreate, db: Prisma = Depends(get_db_instance)):
-    collection = await db.collection.find_unique(where={"id": chat_data.collectionId})
-    if not collection:
-        raise HTTPException(status_code=404, detail="Collection not found")
+    try:
+        collection = await db.collection.find_unique(where={"id": chat_data.collectionId})
+        if not collection:
+            raise HTTPException(status_code=404, detail="Collection not found")
 
-    new_chat = await db.chat.create(
-        data={
-            "question": chat_data.question,
-            "answer": chat_data.answer,
-            "collectionId": chat_data.collectionId
-        }
-    )
-    return new_chat
+        new_chat = await db.chat.create(
+            data={
+                "question": chat_data.question,
+                "answer": chat_data.answer,
+                "collectionId": chat_data.collectionId
+            }
+        )
+        return new_chat
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.get("/getCollectionsByUserId/{user_id}", response_model=List[CollectionChatCount])
 async def get_collections_by_user(user_id: str, db: Prisma = Depends(get_db_instance)):
-    collections = await db.collection.find_many(where={"userId": user_id})
+    try:
+        collections = await db.collection.find_many(where={"userId": user_id})
 
-    results = []
-    for collection in collections:
-        chats_count = await db.chat.count(where={"collectionId": collection.id})
-        results.append(
-            CollectionChatCount(
-                collectionId=collection.id,
-                title=collection.title,
-                chatsCount=chats_count,
-                isFavorite=collection.isFavorite
+        results = []
+        for collection in collections:
+            chats_count = await db.chat.count(where={"collectionId": collection.id})
+            results.append(
+                CollectionChatCount(
+                    collectionId=collection.id,
+                    title=collection.title,
+                    chatsCount=chats_count,
+                    isFavorite=collection.isFavorite
+                )
             )
-        )
 
-    return results
+        return results
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/getChatsByCollectionId/{collection_id}", response_model=list[ChatResponse])
 async def get_chats_by_collection(collection_id: str, db: Prisma = Depends(get_db_instance)):
-    chats = await db.chat.find_many(
-        where={"collectionId": collection_id},
-        order={"timestamp": "asc"}
-    )
-    return chats
+    try:
+        chats = await db.chat.find_many(
+            where={"collectionId": collection_id},
+            order={"timestamp": "asc"}
+        )
+        return chats
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.post("/toggleFavorite/{collection_id}")
 async def toggle_favorite(collection_id: str, db: Prisma = Depends(get_db_instance)):
-    collection = await db.collection.find_unique(where={"id": collection_id})
-    if not collection:
-        raise HTTPException(status_code=404, detail="Collection not found")
+    try:
+        collection = await db.collection.find_unique(where={"id": collection_id})
+        if not collection:
+            raise HTTPException(status_code=404, detail="Collection not found")
 
-    updated_collection = await db.collection.update(
-        where={"id": collection_id},
-        data={"isFavorite": not collection.isFavorite}
-    )
+        updated_collection = await db.collection.update(
+            where={"id": collection_id},
+            data={"isFavorite": not collection.isFavorite}
+        )
 
-    return {"message": "Favorite status toggled successfully", "isFavorite": updated_collection.isFavorite}
+        return {"message": "Favorite status toggled successfully", "isFavorite": updated_collection.isFavorite}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/adminReport")
 async def admin_report(db: Prisma = Depends(get_db_instance)):
