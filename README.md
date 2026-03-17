@@ -29,7 +29,6 @@ File storage
 - **Supabase** = long-term file storage (optional, for backup/viewing)
 - **LLM** = only consumes text chunks retrieved from Pinecone
 
-
 Backend
 
 * Configs
@@ -106,7 +105,7 @@ Frontend
   5. login -> to login the user by checking whether the user present in the db or not
   6. forgotPassword -> it is like when the user enter email and after otp verificaion then he can able to change the password and login with new password
   7. profile -> here the user can able to see the profile and able to edit the profile details
-  8. notifications -> this is sample static page where the notifcaion has to be shown. for now soem dummy notifcaions are displayed and the feature has to implemented in the future.
+  8. announcements -> this is sample static page where the announcements has to be shown. for now some dummy announcements are displayed and the feature has to implemented in the future.
   9. pageNotFound -> simple page which shows this page is not present and ask you to go to dashboard or login page based on your autenticaion status.
 * Redux usage -> just stored the user details in the redux when the user logs inorder to use that informaiton anywhere in between the pages and to use them to send to backend etc.
 * Hooks -> app selector and app dispatch hooks to control the redux. useMobile hook for the checking whether it is small screen or large screen.

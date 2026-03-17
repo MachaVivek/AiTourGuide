@@ -48,8 +48,8 @@ export function NavUser({
     navigate("/login")
   }
 
-  const notificationsHandler= () =>{
-    navigate("/notifications")
+  const announcementsHandler = () => {
+    navigate("/announcements")
   }
 
   const profileHandler = () =>{
@@ -100,9 +100,9 @@ export function NavUser({
                 <BadgeCheck />
                 Profile
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={notificationsHandler}>
+              <DropdownMenuItem onClick={announcementsHandler}>
                 <Bell />
-                Notifications
+                Announcements
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

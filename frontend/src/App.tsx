@@ -10,7 +10,7 @@ import { SignupForm } from './components/sign-up';
 import { LoginForm } from './components/login-form';
 import ForgotPassword from './components/forgot-password';
 import Profile from './components/Profile';
-import Notifications from './components/Notifications';
+import Announcements from './components/Announcements';
 import NotFound from './components/NotFound';
 
 function App() {
@@ -26,7 +26,7 @@ function App() {
       <Route path="/login" element={<LoginForm />} />
       <Route path="/forgotPassword" element={<ForgotPassword />} />
       <Route path="/profile" element={<Profile />} />
-      <Route path="/notifications" element={<Notifications />} />
+      <Route path="/announcements" element={<Announcements />} />
       <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
