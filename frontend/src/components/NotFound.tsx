@@ -11,7 +11,7 @@ export default function NotFound() {
     // Check if user is logged in (e.g., has an email or id in the state)
     if (user && user.email) {
       // Check if user is admin based on the admin email rule in your backend
-      if (user.email === "vivek@gmail.com") {
+      if (user.email === import.meta.env.VITE_ADMIN_EMAIL) {
         navigate("/adminDashboard");
       } else {
         navigate("/userDashboard");

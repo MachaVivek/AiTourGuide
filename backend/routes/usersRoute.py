@@ -72,7 +72,7 @@ async def login_user(request: LoginRequest, db: Prisma = Depends(get_db_instance
 
     user_data.pop("password", None)
 
-    user_data["isAdmin"] = True if request.email == "vivek@gmail.com" else False
+    user_data["isAdmin"] = True if request.email == "machavivek19@gmail.com" else False
 
     return user_data
 

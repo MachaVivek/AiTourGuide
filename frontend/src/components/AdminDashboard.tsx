@@ -11,17 +11,27 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Loader from './Loader';
 import axios from 'axios';
+import { useAppSelector } from '@/hooks/useAppSelector';
+import { useNavigate } from 'react-router-dom';
+import useAppDispatch from '@/hooks/useAppDispatch';
+import { clearUser } from '@/store/slices/userSlice';
+import { LogOut } from 'lucide-react';
 
 export default function AdminDashboard() {
 
-  const [open, setOpen] = useState(true);
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.user);
+  const isAdmin = user?.email === import.meta.env.VITE_ADMIN_EMAIL;
+
+  const [open, setOpen] = useState(!isAdmin);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [authorized, setAuthorized] = useState(false);
+  const [authorized, setAuthorized] = useState(isAdmin);
   const [loading, setLoading] = useState<Boolean>(false);
 
   const handleAccess = () => {
-    if (email === "vivek@gmail.com" && password === "123") {
+    if (email === import.meta.env.VITE_ADMIN_EMAIL && password === import.meta.env.VITE_ADMIN_PASSWORD) {
       toast.success("Welcome Admin!");
       setAuthorized(true);
       setOpen(false);
@@ -55,6 +65,11 @@ export default function AdminDashboard() {
     getAdminReport();
   }, [])
 
+  const logoutHandler = () => {
+    dispatch(clearUser());
+    navigate("/login");
+  };
+
   return (
 
     <>
@@ -76,6 +91,13 @@ export default function AdminDashboard() {
 
       {authorized &&
         <div className="flex flex-1 flex-col">
+          <header className="sticky top-0 flex h-16 items-center justify-between gap-2 border-b px-4 lg:px-6 z-10 bg-background">
+            <h1 className="text-xl font-bold">Admin Dashboard</h1>
+            <Button onClick={logoutHandler} variant="destructive" className="flex items-center gap-2">
+              <LogOut className="h-4 w-4" />
+              Logout
+            </Button>
+          </header>
           <div className="@container/main flex flex-1 flex-col gap-2">
             <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
               {data && <SectionCards data={data} />}
