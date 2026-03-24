@@ -12,22 +12,30 @@ import ForgotPassword from './components/forgot-password';
 import Profile from './components/Profile';
 import Announcements from './components/Announcements';
 import NotFound from './components/NotFound';
+import ProtectedRoute from './components/ProtectedRoute';
+import AdminRoute from './components/AdminRoute';
 
 function App() {
   return (
     <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
     <BrowserRouter>
       <Routes>
-      <Route path="/" element={<Navigate to="/login" />} />
-      <Route path="/userDashboard" element={ <UserDashboard /> } />
-      <Route path="/adminDashboard" element={<AdminDashboard />} />
-      <Route path="/aboutUs" element={<AboutUs />} />
-      <Route path="/register" element={<SignupForm />} />
       <Route path="/login" element={<LoginForm />} />
+      <Route path="/register" element={<SignupForm />} />
       <Route path="/forgotPassword" element={<ForgotPassword />} />
-      <Route path="/profile" element={<Profile />} />
-      <Route path="/announcements" element={<Announcements />} />
+      <Route path="/" element={<Navigate to="/login" />} />
       <Route path="*" element={<NotFound />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route path="/userDashboard" element={ <UserDashboard /> } />
+        <Route path="/aboutUs" element={<AboutUs />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/announcements" element={<Announcements />} />
+      </Route>
+
+      <Route element={<AdminRoute />}>
+        <Route path="/adminDashboard" element={<AdminDashboard />} />
+      </Route>
       </Routes>
     </BrowserRouter>
     </ThemeProvider>

@@ -6,6 +6,7 @@ from prisma_client import Prisma
 from dependencies import get_db_instance
 from typing import List
 import statistics
+from auth_utils import get_current_user, require_admin
 
 class CollectionCreate(BaseModel):
     title: str
@@ -39,7 +40,7 @@ router = APIRouter(prefix="/chats", tags=["Chats"])
 
 
 @router.post("/createCollection", response_model=CollectionResponse)
-async def create_collection(collection_data: CollectionCreate, db: Prisma = Depends(get_db_instance)):
+async def create_collection(collection_data: CollectionCreate, db: Prisma = Depends(get_db_instance), user=Depends(get_current_user)):
     try:
         user = await db.user.find_unique(where={"id": collection_data.userId})
         if not user:
@@ -60,7 +61,7 @@ async def create_collection(collection_data: CollectionCreate, db: Prisma = Depe
 
 
 @router.post("/createChat", response_model=ChatResponse)
-async def create_chat(chat_data: ChatCreate, db: Prisma = Depends(get_db_instance)):
+async def create_chat(chat_data: ChatCreate, db: Prisma = Depends(get_db_instance), user=Depends(get_current_user)):
     try:
         collection = await db.collection.find_unique(where={"id": chat_data.collectionId})
         if not collection:
@@ -81,7 +82,7 @@ async def create_chat(chat_data: ChatCreate, db: Prisma = Depends(get_db_instanc
 
 
 @router.get("/getCollectionsByUserId/{user_id}", response_model=List[CollectionChatCount])
-async def get_collections_by_user(user_id: str, db: Prisma = Depends(get_db_instance)):
+async def get_collections_by_user(user_id: str, db: Prisma = Depends(get_db_instance), user=Depends(get_current_user)):
     try:
         collections = await db.collection.find_many(where={"userId": user_id})
 
@@ -102,7 +103,7 @@ async def get_collections_by_user(user_id: str, db: Prisma = Depends(get_db_inst
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/getChatsByCollectionId/{collection_id}", response_model=list[ChatResponse])
-async def get_chats_by_collection(collection_id: str, db: Prisma = Depends(get_db_instance)):
+async def get_chats_by_collection(collection_id: str, db: Prisma = Depends(get_db_instance), user=Depends(get_current_user)):
     try:
         chats = await db.chat.find_many(
             where={"collectionId": collection_id},
@@ -114,7 +115,7 @@ async def get_chats_by_collection(collection_id: str, db: Prisma = Depends(get_d
 
 
 @router.post("/toggleFavorite/{collection_id}")
-async def toggle_favorite(collection_id: str, db: Prisma = Depends(get_db_instance)):
+async def toggle_favorite(collection_id: str, db: Prisma = Depends(get_db_instance), user=Depends(get_current_user)):
     try:
         collection = await db.collection.find_unique(where={"id": collection_id})
         if not collection:
@@ -132,7 +133,7 @@ async def toggle_favorite(collection_id: str, db: Prisma = Depends(get_db_instan
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/adminReport")
-async def admin_report(db: Prisma = Depends(get_db_instance)):
+async def admin_report(db: Prisma = Depends(get_db_instance), user=Depends(require_admin)):
     try:
         # Fetch all users
         users = await db.user.find_many(

@@ -12,8 +12,9 @@ import { toast } from "sonner"
 import { useNavigate, useLocation } from "react-router-dom"
 import { useState, useEffect, type FormEvent } from "react"
 import aiTourGuideImage2 from "@/assets/aiTourGuide_image2.png";
-import axios from "axios";
 import Loader from "./Loader";
+import { axiosInstance } from "@/apis/axios"
+import axios from "axios"
 
 export default function ForgotPassword({
   className,
@@ -53,7 +54,7 @@ export default function ForgotPassword({
     
     setLoading(true);
     try {
-      const response = await axios.post("/api/users/update-password", {
+      const response = await axiosInstance.post("/users/update-password", {
         email: email,
         newPassword: password
       });

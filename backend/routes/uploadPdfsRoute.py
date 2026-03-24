@@ -1,4 +1,4 @@
-from fastapi import Body, UploadFile, APIRouter, File, HTTPException
+from fastapi import Body, UploadFile, APIRouter, File, HTTPException, Depends
 from fastapi.responses import JSONResponse
 
 from typing import List
@@ -7,6 +7,7 @@ from modules.loadVectorStore import load_docs_vector_store, load_vector_store
 from langchain_community.document_loaders import WebBaseLoader
 from logger import logger
 from pydantic import BaseModel, HttpUrl
+from auth_utils import require_admin
 
 
 router= APIRouter(tags=["Uploads"])
@@ -15,7 +16,7 @@ class URLRequest(BaseModel):
     url: str 
 
 @router.post("/upload-pdfs") # post API endpoint 
-async def uploadPdfs(files: List[UploadFile]= File(...)):  # accept multiple uploaded PDF files
+async def uploadPdfs(files: List[UploadFile]= File(...), user=Depends(require_admin)):  # accept multiple uploaded PDF files
     try:
         logger.info("Received request to upload PDFs")
         await load_vector_store(files)
@@ -26,7 +27,7 @@ async def uploadPdfs(files: List[UploadFile]= File(...)):  # accept multiple upl
         return JSONResponse(status_code=500, content={"error": str(e)})
     
 @router.post("/upload-url")
-async def upload_url(request: URLRequest):
+async def upload_url(request: URLRequest, user=Depends(require_admin)):
     try:
         url = request.url
         logger.info(f"Fetching content from URL: {url}")

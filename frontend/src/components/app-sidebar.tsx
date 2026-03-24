@@ -27,7 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner"
-import axios from "axios"
+import { axiosInstance } from "@/apis/axios"
 
 export interface ISidebarItem {
     collectionId: string
@@ -138,7 +138,7 @@ export function AppSidebar({ onSelectChat, refreshTrigger, ...props }: AppSideba
         }
 
         try {
-            await axios.post(`/api/chats/toggleFavorite/${id}`);
+            await axiosInstance.post(`/chats/toggleFavorite/${id}`);
             toast.success(`Chat moved to ${isCurrentlyFavorite ? 'chats' : 'favorites'}.`);
         } catch (err) {
             console.error(err);
@@ -173,7 +173,7 @@ export function AppSidebar({ onSelectChat, refreshTrigger, ...props }: AppSideba
     useEffect(() => {
         async function loadInitial() {
             try {
-                const response= await axios.get(`/api/chats/getCollectionsByUserId/${user.id}`)
+                const response= await axiosInstance.get(`/chats/getCollectionsByUserId/${user.id}`)
                 if(!response.data){
                     toast.error("Error in fetching your conversations");
                     return;
@@ -203,7 +203,7 @@ export function AppSidebar({ onSelectChat, refreshTrigger, ...props }: AppSideba
         setLoading(true);
         try {
             const payload = { title: newCollectionTitle.trim(), userId:  user.id};
-            const res = await axios.post("/api/chats/createCollection", payload);
+            const res = await axiosInstance.post("/chats/createCollection", payload);
             if (!res) throw new Error("Failed to create chat (mock)");
             const created = res.data;
             const newChat: ISidebarItem = { collectionId: created.id, title: created.title, chatsCount: 0, isFavorite: false };

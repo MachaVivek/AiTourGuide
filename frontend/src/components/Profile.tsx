@@ -45,9 +45,9 @@ import { useAppSelector } from "@/hooks/useAppSelector"
 import useAppDispatch from "@/hooks/useAppDispatch"
 import { setUser } from "@/store/slices/userSlice"
 import { toast } from "sonner"
-import axios from "axios"
 import Loader from "./Loader"
 import { useNavigate } from "react-router-dom"
+import { axiosInstance } from "@/apis/axios"
 
 export default function Profile() {
   const user_data = useAppSelector((state) => state.user);
@@ -89,7 +89,7 @@ export default function Profile() {
 
     try {
       setLoading(true);
-      const response = await axios.post("/api/users/profile", updatedUser);
+      const response = await axiosInstance.post("/users/profile", updatedUser);
       if (response) {
         toast.success("User profile updated successfully")
         setIsDialogOpen(false);

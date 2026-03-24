@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Form
+from fastapi import APIRouter, Form, Depends
 from fastapi.responses import JSONResponse
 from modules.llm import llm_chain
 from modules.queryHandlers import query_chain
@@ -10,6 +10,7 @@ from langchain_huggingface import HuggingFaceEmbeddings  # updated import
 from pinecone import Pinecone
 from pydantic import Field
 from typing import List, Optional
+from auth_utils import get_current_user
 
 from logger import logger
 import os
@@ -37,7 +38,7 @@ def get_huggingface_embedding(text: str):
 
 
 @router.post("/user-query")
-async def userQuery(question: str = Form(...)):
+async def userQuery(question: str = Form(...), user=Depends(get_current_user)):
     try:
         logger.info(f"Received user query: {question}")
 

@@ -19,6 +19,8 @@ import axios from "axios"
 import useAppDispatch from "@/hooks/useAppDispatch"
 import { setUser } from "@/store/slices/userSlice"
 import { useAppSelector } from "@/hooks/useAppSelector"
+import { setCredentials } from "@/store/slices/authSlice"
+import { axiosInstance } from "@/apis/axios"
 
 export function LoginForm({
   className,
@@ -26,7 +28,7 @@ export function LoginForm({
 }: React.ComponentProps<"div">) {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const user = useAppSelector((state) => state.user);
+  const auth = useAppSelector((state: any) => state.auth);
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -34,14 +36,14 @@ export function LoginForm({
   const [showOtpVerificationPage, setShowOtpVerificationPage] = useState<Boolean>(false);
 
   useEffect(() => {
-    if (user && user.email) {
-      if (user.email === import.meta.env.VITE_ADMIN_EMAIL) {
+    if (auth?.isAuthenticated && auth?.user) {
+      if (auth.user.role === 2) {
         navigate("/adminDashboard", { replace: true });
       } else {
         navigate("/userDashboard", { replace: true });
       }
     }
-  }, [user, navigate]);
+  }, [auth, navigate]);
 
   const onClickRegister = () => {
     navigate("/register")
@@ -55,27 +57,21 @@ export function LoginForm({
         email: email,
         password: password
       }
-      const response = await axios.post("/api/users/login", payload);
+      const response = await axiosInstance.post("/users/login", payload);
       if (response) {
         const res = response.data;
-        if (res.isAdmin) {
+        const isAdmin = res.user.role === 2;
+        
+        // Dispatch to authSlice
+        dispatch(setCredentials({ user: res.user, accessToken: res.access_token }));
+        // Maintain userSlice for backward compatibility for now
+        dispatch(setUser(res.user));
+        
+        if (isAdmin) {
           navigate("/adminDashboard")
         } else {
           navigate("/userDashboard")
         }
-        const data = {
-          id: res.id,
-          name: res.name,
-          lastName: res.lastName,
-          email: res.email,
-          phoneNumber: res.phoneNumber,
-          bio: res.bio,
-          interests: res.interests,
-          dob: res.dob,
-          gender: res.gender,
-          otherInfo: res.otherInfo
-        }
-        dispatch(setUser(data))
         toast.success("Your are successfully logged in")
       }
     } catch (error) {
@@ -106,7 +102,7 @@ export function LoginForm({
   const sendOtpRequest = async () => {
     setLoading(true);
     try {
-      const response = await axios.post(`/api/users/send-otp?email=${email}`);
+      const response = await axiosInstance.post(`/users/send-otp?email=${email}`);
       if (response) {
         if (showOtpVerificationPage === false) {
           setShowOtpVerificationPage(true);
@@ -124,7 +120,7 @@ export function LoginForm({
   const otpVerification = async (otp: string) => {
     setLoading(true);
     try {
-      const response = await axios.post(`/api/users/verify-otp?email=${email}&otp=${otp}`);
+      const response = await axiosInstance.post(`/users/verify-otp?email=${email}&otp=${otp}`);
       if (response.data.message === "OTP verified") {
         toast.success("OTP verified successfully");
         setShowOtpVerificationPage(false);

@@ -6,39 +6,20 @@ import FileAndLinkUploader from './file-website-link-uploader'
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Loader from './Loader';
-import axios from 'axios';
-import { useAppSelector } from '@/hooks/useAppSelector';
 import { useNavigate } from 'react-router-dom';
 import useAppDispatch from '@/hooks/useAppDispatch';
 import { clearUser } from '@/store/slices/userSlice';
+import { logOut } from '@/store/slices/authSlice';
 import { LogOut } from 'lucide-react';
+import { axiosInstance } from '@/apis/axios';
 
 export default function AdminDashboard() {
 
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const user = useAppSelector((state) => state.user);
-  const isAdmin = user?.email === import.meta.env.VITE_ADMIN_EMAIL;
-
-  const [open, setOpen] = useState(!isAdmin);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [authorized, setAuthorized] = useState(isAdmin);
   const [loading, setLoading] = useState<Boolean>(false);
-
-  const handleAccess = () => {
-    if (email === import.meta.env.VITE_ADMIN_EMAIL && password === import.meta.env.VITE_ADMIN_PASSWORD) {
-      toast.success("Welcome Admin!");
-      setAuthorized(true);
-      setOpen(false);
-    } else {
-      toast.error("Invalid credentials");
-    }
-  };
 
 
   const [data, setData] = useState<ISectionData>();
@@ -47,7 +28,7 @@ export default function AdminDashboard() {
   const getAdminReport = async () => {
     try {
       setLoading(true);
-      const response = await axios.get("/api/chats/adminReport");
+      const response = await axiosInstance.get("/chats/adminReport");
       if (response) {
         const res = response.data
         setData({ users: res.users, chats: res.chats, collections: res.collections, rating: res.rating })
@@ -65,38 +46,34 @@ export default function AdminDashboard() {
     getAdminReport();
   }, [])
 
-  const logoutHandler = () => {
+  const logoutHandler = async () => {
+    try {
+      await axiosInstance.post("/users/logout");
+    } catch(err) {
+      console.error("Logout failed on backend", err);
+    }
     dispatch(clearUser());
+    dispatch(logOut());
     navigate("/login");
   };
 
   return (
 
     <>
-
       {loading && <Loader fullscreen />}
 
-      <Dialog open={open}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Admin Access Required</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-3">
-            <Input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <Input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            <Button onClick={handleAccess} className="w-full">Access</Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {authorized &&
         <div className="flex flex-1 flex-col">
           <header className="sticky top-0 flex h-16 items-center justify-between gap-2 border-b px-4 lg:px-6 z-10 bg-background">
             <h1 className="text-xl font-bold">Admin Dashboard</h1>
-            <Button onClick={logoutHandler} variant="destructive" className="flex items-center gap-2">
-              <LogOut className="h-4 w-4" />
-              Logout
-            </Button>
+            <div className="flex items-center gap-4">
+              <Button onClick={() => navigate("/userDashboard")} variant="outline" className="flex items-center gap-2">
+                Go to User Dashboard
+              </Button>
+              <Button onClick={logoutHandler} variant="destructive" className="flex items-center gap-2">
+                <LogOut className="h-4 w-4" />
+                Logout
+              </Button>
+            </div>
           </header>
           <div className="@container/main flex flex-1 flex-col gap-2">
             <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
@@ -108,7 +85,6 @@ export default function AdminDashboard() {
             </div>
           </div>
         </div>
-      }
     </>
   )
 }

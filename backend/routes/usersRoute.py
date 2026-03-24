@@ -1,8 +1,10 @@
 from pydantic import BaseModel, EmailStr
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status, Cookie
+from fastapi.responses import JSONResponse
 from otpService import generate_otp, verify_otp
 from prisma_client import Prisma
 from dependencies import get_db_instance
+from auth_utils import create_access_token, create_refresh_token, verify_token, get_current_user
 import bcrypt
 
 
@@ -38,7 +40,6 @@ class UpdateProfileRequest(BaseModel):
 class UpdatePasswordRequest(BaseModel):
     email: EmailStr
     newPassword: str
-
 
 @router.post("/register", response_model=UserCreate)
 async def create_user(user: UserCreate, db: Prisma = Depends(get_db_instance)):
@@ -78,16 +79,91 @@ async def login_user(request: LoginRequest, db: Prisma = Depends(get_db_instance
 
         user_data.pop("password", None)
 
-        user_data["isAdmin"] = True if request.email == "machavivek19@gmail.com" else False
+        # generate tokens
+        access_token = create_access_token(data={"sub": user.id})
+        refresh_token = create_refresh_token(data={"sub": user.id})
 
-        return user_data
+        # save refresh token in db
+        await db.user.update(
+            where={"id": user.id},
+            data={"refreshToken": refresh_token}
+        )
+        # create json response
+        response = JSONResponse(content={
+            "access_token": access_token,
+            "token_type": "bearer",
+            "user": {
+                "id": user.id,
+                "email": user.email,
+                "name": user.name,
+                "role": user.role
+            }
+        })
+        # set token in http only cookie
+        response.set_cookie(
+            key="refresh_token",
+            value=refresh_token,
+            httponly=True,
+            secure=True,
+            samesite="lax",  # CSRF protection
+            max_age=7 * 24 * 60 * 60
+        )
+
+        return response
     except HTTPException:
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@router.post("/refresh-token")
+async def refresh_token(db: Prisma = Depends(get_db_instance), refresh_token: str | None = Cookie(default=None)):
+    if not refresh_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token missing"
+        )
+    
+    # verify_token already throws proper exceptions
+    payload = verify_token(refresh_token)
+    user_id = payload.get("sub")
+
+    user = await db.user.find_unique(where={"id": user_id})
+
+    # Validate token against DB
+    if not user or user.refreshToken != refresh_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid refresh token"
+        )
+    
+    new_access_token = create_access_token(data={"sub": user.id})
+    
+    return {
+        "access_token": new_access_token,
+        "token_type": "bearer",
+        "role": user.role
+    }
+
+@router.post("/logout")
+async def logout(db: Prisma = Depends(get_db_instance), user= Depends(get_current_user)):
+    # clear refresh token from the db
+    await db.user.update(
+        where={"id": user.id},
+        data={"refreshToken": None}
+    )
+    # clear the http only cookie in the browser response
+    response = JSONResponse(content={"message": "Successfully logged out"})
+    response.delete_cookie(
+        key="refresh_token",
+        httponly=True,
+        secure=True,
+        samesite="lax"
+    )
+
+    return response
+
 @router.post("/profile")
-async def update_profile(request: UpdateProfileRequest, db: Prisma = Depends(get_db_instance)):
+async def update_profile(request: UpdateProfileRequest, db: Prisma = Depends(get_db_instance), user=Depends(get_current_user)):
     try:
         # Check if user exists
         existing_user = await db.user.find_unique(where={"id": request.id})

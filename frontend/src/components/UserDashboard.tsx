@@ -16,9 +16,9 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
+import { axiosInstance } from "@/apis/axios";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -45,7 +45,7 @@ export default function UserDashboard() {
     setSelectedChatTitle(title);
     setIsLoading(true);
     try {
-      const res = await axios.get(`/api/chats/getChatsByCollectionId/${collectionId}`);
+      const res = await axiosInstance.get(`/chats/getChatsByCollectionId/${collectionId}`);
       const fetchedChats = res.data;
       const formattedMessages: ChatMessage[] = [];
       fetchedChats.forEach((chat: any) => {
@@ -75,7 +75,7 @@ export default function UserDashboard() {
       const formData = new FormData();
       formData.append("question", currentQuestion);
 
-      const response = await axios.post("/api/user-query", formData);
+      const response = await axiosInstance.post("/user-query", formData);
 
       // Handle response: check for object with result/answer or direct string
       const aiText = response.data?.response ?? "No response from the server";
@@ -88,7 +88,7 @@ export default function UserDashboard() {
 
       // If a chat is selected, save the conversation to the database
       if (selectedChatId) {
-        await axios.post("/api/chats/createChat", {
+        await axiosInstance.post("/chats/createChat", {
           collectionId: selectedChatId,
           question: currentQuestion,
           answer: aiText

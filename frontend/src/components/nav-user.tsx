@@ -3,6 +3,7 @@ import {
   Bell,
   ChevronsUpDown,
   LogOut,
+  LayoutDashboard,
 } from "lucide-react"
 
 import {
@@ -26,8 +27,11 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { useNavigate } from "react-router-dom"
+import { useAppSelector } from "@/hooks/useAppSelector"
 import useAppDispatch from "@/hooks/useAppDispatch"
 import { clearUser } from "@/store/slices/userSlice"
+import { logOut } from "@/store/slices/authSlice"
+import { axiosInstance } from "@/apis/axios"
 
 export function NavUser({
   user,
@@ -40,11 +44,17 @@ export function NavUser({
 }) {
   const { isMobile } = useSidebar()
   const navigate = useNavigate();
+  const authUser = useAppSelector((state: any) => state.auth.user);
   const dispatch= useAppDispatch();
 
-  const logoutHandler = () =>{
-    console.log("Logout");
+  const logoutHandler = async () =>{
+    try {
+      await axiosInstance.post("/users/logout");
+    } catch(err) {
+      console.error("Logout failed on backend", err);
+    }
     dispatch(clearUser());
+    dispatch(logOut());
     navigate("/login")
   }
 
@@ -54,6 +64,10 @@ export function NavUser({
 
   const profileHandler = () =>{
     navigate("/profile")
+  }
+
+  const adminDashboardHandler = () => {
+    navigate("/adminDashboard")
   }
 
   return (
@@ -94,6 +108,17 @@ export function NavUser({
                 </div>
               </div>
             </DropdownMenuLabel>
+            {authUser?.role === 2 && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuItem onClick={adminDashboardHandler}>
+                    <LayoutDashboard />
+                    Admin Dashboard
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem onClick={profileHandler}>

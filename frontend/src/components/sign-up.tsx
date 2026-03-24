@@ -15,6 +15,7 @@ import aiTourGuideImage3 from "@/assets/aiTourGuide_image3.png";
 import { OTPForm } from "./otp-form"
 import Loader from "./Loader"
 import axios from "axios";
+import { axiosInstance } from "@/apis/axios"
 import { useAppSelector } from "@/hooks/useAppSelector"
 
 export function SignupForm({
@@ -57,7 +58,7 @@ export function SignupForm({
   const sendOtpRequest = async () => {
     setLoading(true);
     try {
-      const response = await axios.post(`/api/users/send-otp?email=${email}`);
+      const response = await axiosInstance.post(`/users/send-otp?email=${email}`);
       if (response) {
         if (showOtpVerificationPage === false) {
           setShowOtpVerificationPage(true);
@@ -76,7 +77,7 @@ export function SignupForm({
   const otpVerification= async(otp :string) =>{
     setLoading(true);
     try {
-      const verifyResponse = await axios.post(`/api/users/verify-otp?email=${email}&otp=${otp}`);
+      const verifyResponse = await axiosInstance.post(`/users/verify-otp?email=${email}&otp=${otp}`);
       if (verifyResponse.data.message === "OTP verified") {
         toast.success("OTP verified successfully");
         setShowOtpVerificationPage(false);
@@ -86,7 +87,7 @@ export function SignupForm({
           email: email,
           password: password
         }
-        const registerResponse = await axios.post("/api/users/register", payload);
+        const registerResponse = await axiosInstance.post("/users/register", payload);
         if(registerResponse){
           toast.success("Register successful. Please log in.");
           navigate("/login");

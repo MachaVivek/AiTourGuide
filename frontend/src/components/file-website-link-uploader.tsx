@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import Loader from "./Loader"
+import { axiosInstance } from "@/apis/axios"
 
 export default function FileAndLinkUploader() {
   const [file, setFile] = useState<File | null>(null)
@@ -62,47 +63,31 @@ export default function FileAndLinkUploader() {
         const formData = new FormData()
         formData.append("files", file)
 
-        const response = await fetch("/api/upload-pdfs", {
-          method: "POST",
-          body: formData,
-        })
-
-        const data = await response.json()
-
-        if (response.ok) {
-          toast.success(data.message || "PDF uploaded successfully!")
-        } else {
-          toast.error(data.error || "Failed to upload PDF")
-        }
+        const response = await axiosInstance.post("/upload-pdfs", formData)
+        toast.success(response.data.message || "PDF uploaded successfully!")
       }
 
       if (website) {
         if (!isValidUrl(website)) {
           toast.warning("Invalid website link.")
+          setLoading(false);
           return
         }
 
-        const response = await fetch("/api/upload-url", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ url: website }),
-        })
-
-        const data = await response.json()
-
-        if (response.ok) {
-          toast.success(data.message || "Website processed successfully!")
-          setWebsite("");
-        } else {
-          toast.error(data.detail || "Failed to process website")
-        }
+        const response = await axiosInstance.post("/upload-url", { url: website })
+        toast.success(response.data.message || "Website processed successfully!")
+        setWebsite("");
       }
 
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      toast.error("Something went wrong. Please try again.")
+      let message = "Something went wrong. Please try again.";
+      if (error.response?.data?.detail) {
+        message = error.response.data.detail;
+      } else if (error.response?.data?.error) {
+        message = error.response.data.error;
+      }
+      toast.error(message);
     } finally {
       setLoading(false);
     }
