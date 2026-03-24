@@ -10,18 +10,20 @@ datasource db {
 }
 
 model User {
-  id          String       @id @default(uuid())
-  email       String       @unique
-  password    String
-  name        String?
-  lastName    String?
-  phoneNo     String?
-  dob         String?
-  bio         String?
-  interests   String[]
-  gender      String?
-  otherInfo   String?
-  collections Collection[]
+  id           String       @id @default(uuid())
+  email        String       @unique
+  password     String
+  name         String?
+  lastName     String?
+  phoneNo      String?
+  dob          String?
+  bio          String?
+  interests    String[]
+  gender       String?
+  otherInfo    String?
+  collections  Collection[]
+  role         Int          @default(1)
+  refreshToken String?
 }
 
 model Collection {
