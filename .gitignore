@@ -32,6 +32,9 @@ prisma_client/
 .env
 .env.local
 .env.*.local
+**/.env
+**/.env.*
+!.env.example
 
 # ------------------------------
 # IDE / editor files
@@ -46,3 +49,4 @@ prisma_client/
 # ------------------------------
 .DS_Store
 Thumbs.db
+
